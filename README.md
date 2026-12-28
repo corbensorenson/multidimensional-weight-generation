@@ -16,11 +16,11 @@ Corben Sorenson · `multidimensional-weight-generation` · [Read the paper](pape
 
 ## Try it
 
-Download and extract the repository. Open [index.html](index.html) from the extracted folder in a browser with WebAssembly. No server is needed.
+[Open the live demos](https://corbensorenson.github.io/multidimensional-weight-generation/) in a browser with WebAssembly. To run them offline, download and extract the repository, then open `index.html`. No server is needed.
 
-- [Explore Rook](chess/rook.html). Follow a white pawn on a3 from its address to a weight. Change the cache and compare fills.
-- [Draw a digit](digits/draw.html) and compare two sharing rules. The optional [QR image](digits/seed0.png) reloads a historical model.
-- [Watch one outer value change](examples/hypercube.html) and see which of 27 inner weights change.
+- [Explore Rook](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html). Follow a white pawn on a3 from its address to a weight. Change the cache and compare fills.
+- [Draw a digit](https://corbensorenson.github.io/multidimensional-weight-generation/digits/draw.html) and compare two sharing rules. The optional [QR image](digits/seed0.png) reloads a historical model.
+- [Watch one outer value change](https://corbensorenson.github.io/multidimensional-weight-generation/examples/hypercube.html) and see which of 27 inner weights change.
 
 ## Use it in your own model
 

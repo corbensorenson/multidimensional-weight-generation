@@ -1,0 +1,3 @@
+parameters	epochs	peak	seed	validation_hits	validation_n	test_hits	test_n	event
+578	240	0.03	0	4940	5000	9871	10000	validation fell to 10.60% at epoch 81
+578	30	0.05	0	489	5000	980	10000	nonfinite loss from epoch 6 to 30

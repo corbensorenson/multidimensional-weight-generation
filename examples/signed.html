@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Inside a signed permutation</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Avenir Next",system-ui,sans-serif;--ink:#152f3b;--dim:#4c6370;--teal:#006c62;--sea:#d1f5ed;--line:#d7e2e5;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--ink);background:#eef3f4}
+body{max-width:1008px;margin:auto;padding:24px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,3.3vw,36px);letter-spacing:-1.1px;line-height:1.16}
+h2{font-size:19px;letter-spacing:-.3px}
+header,.line,.key,.intro{display:flex;align-items:center;gap:12px}
+header,.line{justify-content:space-between}
+header{margin-bottom:20px}
+header p{color:var(--dim);margin-top:4px;font-size:15px}
+.logo{width:53px;flex:none}
+button,summary{cursor:pointer;font:inherit;font-weight:600;touch-action:manipulation}
+button{color:inherit;border:1px solid #bacdd1;background:transparent;padding:0 14px;border-radius:9px;min-height:42px;font-size:14px}
+button:focus-visible,summary:focus-visible{outline:3px solid #d77807;outline-offset:2px;z-index:5}
+button:hover{border-color:var(--teal)}
+main{display:grid;grid-template-columns:40% 1fr;gap:16px}
+section{background:white;border-radius:19px;border:1px solid var(--line);box-shadow:0 6px 15px #16344206;padding:20px;min-width:0}
+.muted,figcaption,footer{color:var(--dim);font-size:14px}
+#pos{font:600 16px var(--mono);color:var(--teal)}
+#field{aspect-ratio:1;position:relative;margin:14px 0;border-radius:11px;overflow:hidden;background:#edf3f5;isolation:isolate}
+#sites{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);position:absolute;inset:0}
+#sites button{min-height:0;border:0;border-radius:0;padding:0;position:relative;box-shadow:inset 0 0 0 .7px #c7d7dc}
+#sites button:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#76909c;width:4px;height:4px;border-radius:50%}
+#sites button:hover{background:#c8e6e4}
+#sites button[aria-pressed=true]{background:var(--ink);box-shadow:inset 0 0 0 2px white}
+#sites button[aria-pressed=true]:after{width:9px;height:9px;background:white}
+#sites button:focus-visible{outline-offset:-3px}
+#circle,.pin{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}
+#circle{background:#00a38a12;border:2px dashed var(--teal);aspect-ratio:1}
+.pin{display:grid;place-items:center;background:#9e4321;color:white;border:2px solid white;font:600 14px var(--mono);width:8.5%;aspect-ratio:1}
+.pin.in{background:var(--teal)}
+.key{justify-content:center;gap:16px;color:var(--dim);font-size:13px}
+.key span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--ink);margin-right:5px;vertical-align:-1px}
+.key span:nth-child(2):before,.key span:last-child:before{border-radius:50%;background:var(--teal)}
+.key span:last-child:before{background:#9e4321}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+figcaption{font-weight:600;display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.count{font:600 14px var(--mono);color:var(--teal)}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.cell{background:#edf3f5;border-radius:9px;text-align:center;font:600 21px/1.2 var(--mono);padding:9px 0}
+.cell small{display:block;color:var(--dim);font:13px/1.5 var(--mono)}
+#signed .cell{background:var(--sea);color:#00544b}
+#signed .neg{background:#ffeadf;color:#923a18}
+.total{background:var(--ink);color:white;text-align:center;border-radius:10px;padding:8px 0}
+.total span{display:block;font:14px/1.5 var(--mono)}
+.total strong{font:600 25px/1.3 var(--mono)}
+figure+figure .total{background:var(--teal)}
+.explain{font-size:15px;margin-top:12px}
+#compare{grid-column:1/-1;display:flex;align-items:center;gap:20px;justify-content:space-between}
+#compare p{font-size:15px;margin-top:4px}
+#pair{background:var(--teal);color:white;border:none;flex:none}
+#pair:hover{background:#004e47}
+#pair:active{transform:translateY(1px)}
+footer{margin:14px 5px}
+summary{color:var(--teal);padding:9px 0}
+.only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#live{display:none}
+@media(max-width:880px){
+ body{padding:14px}section{padding:13px}main,.panes{gap:10px}
+ .key{gap:9px}h2{font-size:17px}.cell{font-size:18px;padding:7px 0}
+}
+@media(max-width:740px){
+ body{max-width:480px;padding:11px}main{grid-template-columns:100%}header{margin:6px 2px 14px;gap:4px}
+ .logo{display:none}h1{font-size:22px}header p{font-size:13px}#reset{padding:0 9px}
+ #compare{display:block}#pair{margin-top:10px;width:100%}
+ #field{margin:9px auto;max-width:340px}section{padding:12px}
+ .explain,#compare p,.muted,footer{font-size:14px}.panes{margin-top:10px}
+ .cell small{font-size:12px}.cell{font-size:17px}.matrix{gap:3px}
+ .count{display:block;width:100%}.key{font-size:12px}.total span{font-size:12px}
+ #live{display:flex;justify-content:space-around;border-radius:8px;background:#edf3f5;padding:7px 2px;font-size:14px;margin-top:10px}
+ #live strong{font-family:var(--mono)}#live span+span{color:var(--teal)}
+}
+</style>
+</head>
+<body>
+<header><div class="intro">
+<svg class="logo" viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="13" fill="#152f3b"/><path d="M9 27H45M27 9V45" stroke="#61dfca" stroke-width="3" stroke-dasharray="4 4"/><g fill="#edfffc"><circle cx="15" cy="15" r="4"/><circle cx="39" cy="39" r="4"/></g><g fill="#61dfca"><circle cx="15" cy="39" r="4"/><circle cx="39" cy="15" r="4"/></g></svg>
+<div><h1>Inside a signed permutation</h1><p>Nine fixed outer values generate a weight at each of 64 sites.</p></div></div>
+<button id="reset">Reset</button></header>
+<main>
+<section>
+<div class="line"><h2>Choose a site</h2><span id="pos"></span></div>
+<p class="muted" id="help">Tap or use arrow keys. Row and column start at 0.</p>
+<div id="field"><div id="sites" role="group" aria-label="8 by 8 sites" aria-describedby="help"></div><div id="circle"></div><div id="pins" aria-hidden="true"></div></div>
+<div class="key"><span>Site</span><span>Add inside</span><span>Subtract outside</span></div>
+<div id="live" aria-hidden="true"><span>Unsigned <strong id="liveU"></strong></span><span>Signed <strong id="liveS"></strong></span></div>
+<p class="explain">The numbered circles are the nine outer values <i>u</i>. The dashed circle moves with the selected site.</p>
+</section>
+<section>
+<h2>From distance to weight</h2>
+<p class="explain">Give the nearest anchor 9, the next 8, down to 1 for the farthest. Keep each multiplier in its anchor’s slot. The signed rule negates the multipliers outside the circle.</p>
+<div class="panes">
+<figure><figcaption>Unsigned <span class="count" id="nu"></span></figcaption><div class="matrix" id="plain"></div>
+<div class="total"><span id="plus"></span><strong id="wu"></strong></div></figure>
+<figure><figcaption>Signed <span class="count" id="ns"></span></figcaption><div class="matrix" id="signed"></div>
+<div class="total"><span id="minus"></span><strong id="ws"></strong></div></figure>
+</div>
+<p class="explain">Multiply each large number by the outer value beneath it, then sum all nine products. The totals below the grids are raw weights.</p>
+<p class="explain muted">The fractions count distinct coefficient patterns across 64 sites. Different patterns can give the same total.</p>
+</section>
+<section id="compare"><div><h2>Same order, different signs</h2>
+<p>Move from (0, 0) to (0, 1). The unsigned weight stays 169. Only the multiplier on anchor value 2 flips, from −8 to +8. The signed weight rises by 32, from −151 to −119.</p></div>
+<button id="pair">Show (0, 0)</button>
+</section>
+</main>
+<footer>
+<p>The neural experiment scales each coefficient column across sites to unit root mean square (RMS). This example uses raw coefficients throughout.</p>
+<details><summary>How to check the geometry</summary>
+<p>Use a square 48 units wide. Site centers lie at 3, 9, …, 45 on each axis. Anchor centers lie at 8, 24 and 40. Rank by squared distance, breaking ties from left to right within each row, top row first. Negate a multiplier only when squared distance exceeds 320.</p>
+<p id="dist"></p></details>
+</footer>
+<div class="only" id="announce" role="status" aria-atomic="true"></div>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const seq=n=>Array.from({length:n},(_,i)=>i);
+const anchors=seq(9).map(i=>({x:8+16*(i%3), y:8+16*Math.floor(i/3), u:i+1}));
+function at(i){
+  const x=3+6*(i%8),y=3+6*Math.floor(i/8);
+  const d=anchors.map(a=>(a.x-x)**2+(a.y-y)**2);
+  const order=seq(9).sort((a,b)=>d[a]-d[b]||a-b);
+  const plain=anchors.map((_,j)=>9-order.indexOf(j));
+  const signed=plain.map((m,j)=>d[j]>320?-m:m);
+  return {x,y,d,plain,signed};
+}
+const sites=seq(64).map(at);
+const distinct=key=>new Set(sites.map(s=>s[key].join(','))).size;
+el('nu').textContent=distinct('plain')+' / 64';
+el('ns').textContent=distinct('signed')+' / 64';
+const addr=i=>'('+Math.floor(i/8)+', '+i%8+')';
+const fmt=n=>String(n).replace('-','−');
+const pct=n=>(100*n/48)+'%';
+function place(node,p){node.style.left=pct(p.x);node.style.top=pct(p.y)}
+el('circle').style.width=pct(2*Math.sqrt(320));
+const pins=anchors.map(a=>{
+  const node=document.createElement('span');
+  node.textContent=a.u; place(node,a);el('pins').append(node);return node;
+});
+const buttons=sites.map((s,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label','Site '+addr(i));
+  b.onclick=()=>select(i);
+  b.onkeydown=e=>{
+    const step={ArrowRight:1,ArrowLeft:-1,ArrowUp:-8,ArrowDown:8}[e.key];
+    if(!step)return;
+    e.preventDefault();
+    if((i%8===0&&step===-1)||(i%8===7&&step===1)||!buttons[i+step])return;
+    select(i+step); buttons[i+step].focus();
+  };
+  el('sites').append(b);return b;
+});
+function draw(key,row){
+  const list=row.map((c,j)=>{
+    const cell=document.createElement('div'),u=document.createElement('small');
+    cell.className=c<0?'cell neg':'cell';
+    cell.textContent=fmt(c);u.textContent='×'+anchors[j].u;cell.append(u);return cell;
+  });
+  el(key).replaceChildren(...list);
+}
+let chosen;
+function select(i){
+  chosen=i;
+  buttons.forEach((b,j)=>{b.tabIndex=j===i?0:-1;b.setAttribute('aria-pressed',j===i)});
+  const site=sites[i];
+  el('pos').textContent=addr(i); place(el('circle'),site);
+  pins.forEach((p,j)=>p.className='pin'+(site.signed[j]>0?' in':''));
+  draw('plain',site.plain);draw('signed',site.signed);
+  let near=0,far=0;
+  site.signed.forEach((c,j)=>{if(c>0)near+=c*anchors[j].u;else far-=c*anchors[j].u});
+  el('plus').textContent=near+' + '+far;
+  el('minus').textContent=near+' − '+far;
+  el('wu').textContent=near+far;el('ws').textContent=fmt(near-far);
+  el('liveU').textContent=near+far;el('liveS').textContent=fmt(near-far);
+  el('pair').textContent=i===0?'Show (0, 1)':'Show (0, 0)';
+  el('dist').textContent='Squared distances at '+addr(i)+' in anchor order are '+site.d.join(', ')+'.';
+  el('announce').textContent='Site '+addr(i)+'. Unsigned '+(near+far)+'. Signed '+(near-far)+'.';
+}
+el('pair').onclick=()=>select(chosen===0?1:0);
+el('reset').onclick=()=>select(27);
+select(27);
+</script>
+</body>
+</html>

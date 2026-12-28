@@ -1,0 +1,5 @@
+family	trained	complete	required	images_per_start	max_errors	within_cap	mean_pct	lowest_slot	lowest_pct	worst_errors	decision
+578	578	3	3	50000	500	1	98.907333	578-1	98.832	584	MISS
+499	499	3	3	50000	1000	3	98.516667	499-0	98.502	749	PASS
+D	511	10	10	50000	500	0	98.842800	D04	98.682	659	MISS
+V	377	10	10	50000	1000	10	98.277200	V10	98.136	932	PASS

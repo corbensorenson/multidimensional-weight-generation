@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive examples · Multidimensional Weight Generation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding-bottom:2rem;width:90%;max-width:74rem;color:#142f42;background:white;
+  font:1.125rem/1.5 "Libertinus Serif",Georgia,serif;overflow-wrap:anywhere}
+a{color:#006b64;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #142f42;outline-offset:4px}
+header,nav,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.4rem}
+header{justify-content:space-between;padding:1.25rem 0;border-bottom:2px solid #006b64}
+.brand,.label{font:bold .78rem/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#006b64}
+.brand{gap:.75rem}
+nav{font:1rem/1.6 system-ui,sans-serif}
+nav a{padding:.35rem 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,4.7vw,3.65rem);line-height:1.08;letter-spacing:-.03em;margin:.65em 0 .3em;text-wrap:balance}
+p{color:#405762}
+.lead{font-size:clamp(1.18rem,2vw,1.45rem);max-width:62ch}
+.feature,.grid{display:grid;gap:1.6rem;margin:2rem 0}
+.feature{background:#edf6f4;grid-template-columns:2fr 3fr;align-items:center;padding:clamp(1.25rem,3vw,2.5rem)}
+img{display:block;min-width:0;width:100%;height:auto}
+h2{font-size:1.45rem;line-height:1.2;margin:.5rem 0 .7rem}
+.feature h2{font-size:clamp(1.7rem,3vw,2.45rem);margin:.5rem 0 1rem}
+.feature a{display:inline-block;background:#006b64;color:white;font-weight:bold;padding:.6rem 1.15rem;margin-top:1.2rem}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+article{position:relative;padding:1rem 0;border-top:1px solid #b7cecd}
+article a::after{content:"";position:absolute;inset:0}
+article:hover h2 a{text-decoration-thickness:2px}
+article svg{display:block;margin-bottom:1rem;color:#006b64}
+footer{border-top:1px solid #b7cecd;padding-top:1rem;font-size:1rem}
+footer strong{color:#142f42}
+@media(max-width:64rem){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:48rem){.feature{grid-template-columns:1fr}header{align-items:start;flex-direction:column}}
+@media(max-width:34rem){.grid{grid-template-columns:1fr;gap:.5rem}article svg{float:right;margin:0 0 .4rem .5rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M2 10H22V30H2Z M10 2H30V22H10Z M2 10L10 2M22 10L30 2M22 30L30 22M2 30L10 22"/>
+    </svg>
+    Multi Dimension Matrix
+  </div>
+  <nav aria-label="Reading">
+    <a href="paper/paper.pdf">Paper (PDF)</a>
+    <a href="results/README.md">Results</a>
+    <a href="examples/README.md">Example guide</a>
+  </nav>
+</header>
+<main>
+  <h1>Multidimensional Weight Generation</h1>
+  <p class="lead">Give each connection an address. A rule turns a few trained values into the weight at that address. Explore which weights change together and when to keep them in memory.</p>
+  <section class="feature" aria-labelledby="rook">
+    <div>
+      <span class="label">01 &nbsp; / &nbsp; Chess</span>
+      <h2 id="rook">Follow a single weight</h2>
+      <p>Rook opens at <strong>request 34</strong>. The engine considers a white pawn on <strong>a3</strong>. See how twelve numbers give unit <strong>1</strong> a weight of <strong>−21</strong>, then compare what four readers keep in memory.</p>
+      <a href="chess/rook.html">Open Rook <span aria-hidden="true">→</span></a>
+    </div>
+    <img src="chess/demo.png" alt="Rook suggests d2–d4. At request 34, the inspector shows how four products give a weight of −21 for a white pawn on a3.">
+  </section>
+  <div class="grid">
+    <article>
+      <svg aria-hidden="true" width="70" height="48" viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke="#b7cecd" d="M1 1H47V47H1Z M24 1V47M1 24H47"/>
+        <path stroke-width="4" stroke-linecap="round" d="M12 15Q13 6 24 7T32 21Q30 25 21 25Q37 21 33 33Q28 45 11 37"/>
+      </svg>
+      <span class="label">02 &nbsp; / &nbsp; Digits</span>
+      <h2><a href="digits/draw.html">Draw a digit</a></h2>
+      <p>Draw a digit, then choose <strong>Compare sharing</strong>. Both models use 377 trained values. Can you draw a digit they read differently?</p>
+    </article>
+    <article>
+      <svg aria-hidden="true" width="70" height="48" viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M1 15H32V46H1Z M15 1H46V32H15Z M1 15L15 1M32 15L46 1M32 46L46 32M1 46L15 32"/>
+        <path stroke-width="4" d="M1 30H32"/>
+      </svg>
+      <span class="label">03 &nbsp; / &nbsp; Hypercube</span>
+      <h2><a href="examples/hypercube.html">Watch one outer value change</a></h2>
+      <p>Follow a six-step tour through three lists and 27 weights. Watch one update change nine weights and see why the full cache clears all 27.</p>
+    </article>
+    <article>
+      <svg aria-hidden="true" width="70" height="48" viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 8H10L36 40H45M1 24H45M1 40H10L36 8H45"/>
+        <path d="M50 8H62M56 2V14M50 24H62M50 40H62M56 34V46"/>
+      </svg>
+      <span class="label">04 &nbsp; / &nbsp; Permutations</span>
+      <h2><a href="examples/signed.html">Trace the signs</a></h2>
+      <p>At the starting square, find the terms that turn 189 into −11. Move across the grid to see which signs change.</p>
+    </article>
+    <article>
+      <svg aria-hidden="true" width="70" height="48" viewBox="0 0 70 48" fill="currentColor">
+        <path d="M1 5H58V13H1Z M1 20H36V28H1Z M1 35H22V43H1Z"/>
+        <path d="M44 0V48" stroke="#142f42" stroke-width="2" stroke-dasharray="3 2"/>
+      </svg>
+      <span class="label">05 &nbsp; / &nbsp; Cache</span>
+      <h2><a href="examples/cache.html">Set a memory limit</a></h2>
+      <p>Which readers fit? Compare three recorded speeds and a fourth option with only a storage estimate.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <p><strong>Using the demos offline.</strong> Keep the folders together and open <code>index.html</code> in a current browser with JavaScript enabled. Rook and the digit lab also need WebAssembly. If a file preview only shows the source, open the HTML file directly in your browser. Use Back to return here.</p>
+</footer>
+</body>
+</html>

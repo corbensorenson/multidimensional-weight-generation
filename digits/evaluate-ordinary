@@ -1,0 +1,19 @@
+#!/bin/sh
+# Companion to evaluate. Both pins must come from a trusted release.
+set -eu
+test "$#" -eq 4 || {
+  echo "Usage: sh evaluate-ordinary IMAGES.gz LABELS.gz LIST_SHA256 BUNDLE_SHA256" >&2
+  exit 1
+}
+umask 077
+base=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/ordinary.XXXXXXXX")
+trap 'rm -f "$tmp/one.bin" "$tmp/check" "$tmp/evaluator"; rmdir "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+crypto=
+if [ "$(uname -s)" != Darwin ]; then crypto=-lcrypto; fi
+"${CC:-cc}" -std=c11 -O3 -fno-fast-math -ffp-contract=off \
+  "$base/ordinary-list.c" -o "$tmp/check" -lz $crypto
+"${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off \
+  "$base/evaluate.cpp" -o "$tmp/evaluator" -lz $crypto
+"$tmp/check" "$base" "$tmp/evaluator" "$tmp/one.bin" "$@"

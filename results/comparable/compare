@@ -1,0 +1,24 @@
+#!/bin/sh
+# sh compare path/to/results [table|flow|arms|pairs|breakdown|chosen|effort]
+set -eu
+export LC_ALL=C
+[ "$#" -ge 1 ] && [ "$#" -le 2 ] || exit 2
+base=$(dirname "$0")
+p=$1/history
+case ${2-table} in table|flow|arms|pairs|breakdown|chosen|effort) ;; *) exit 2;; esac
+digest(){
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1"
+    else shasum -a 256 < "$1"; fi
+}
+check(){
+    sum=$(digest "$p/$1")
+    [ "${sum%% *}" = "$2" ] || { echo "Unexpected $1 digest" >&2; exit 1; }
+}
+check all-runs.tsv ab47534cc5afc8cb07393212235787f510582d13f56e2e07fd71b6c124a6335c
+check unfinished.tsv c73412b8cfc9693823f22be3237cd6fbf1007679217a556314f72a47b2bb7586
+render(){
+    awk -v view="$1" -f "$base/match.awk" "$p/unfinished.tsv" "$p/all-runs.tsv"
+}
+rows=$(render table)
+printf '%s\n' "$rows" | cmp - "$base/comparison.tsv"
+if [ "${2-table}" = table ]; then printf '%s\n' "$rows"; else render "$2"; fi

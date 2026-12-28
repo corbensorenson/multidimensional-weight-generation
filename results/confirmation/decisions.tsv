@@ -1,0 +1,3 @@
+model	starts	hits	decisions	min_hits	at_floor_or_above	mean_pct	sample_sd_pp	lower95_pct	upper95_pct	sum_train_process_cpu_s	sum_train_wall_s	rule	verdict
+direct511	10	99056	100000	9889	6	99.056	0.120388260779	98.969879426252	99.142120573748	12932.87	14420.72	hits>=99100 & count(hits>=9900)>=9 & lower95_pct>99.00	MISS
+raw377	10	98511	100000	9839	10	98.511	0.088875693465	98.447422158905	98.574577841095	3907.28	4331.24	min_hits>=9830	PASS

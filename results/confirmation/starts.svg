@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 925" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">MNIST accuracy by training start</title>
+<desc id="desc">MNIST accuracy by training start. Both rules require ten completions. Each roster has ten, on the same 10,000 previously exposed images. The rosters are unpaired. Sample SD is in percentage points. Direct 511. Completed miss. Mean 99.056%    ·    Sample SD 0.120 pp. Need mean ≥ 99.10% and 9 starts ≥ 99% (6 met). Lower 95% limit 98.970% (must exceed 99.00%). D01 98.97%. D02 99.18%. D03 99.12%. D04 98.91%. D05 99.18%. D06 98.89% (lowest). D07 99.02%. D08 99.15%. D09 99.19%. D10 98.95%. Raw 377. Arithmetic pass. Mean 98.511%    ·    Sample SD 0.089 pp. All 10 must reach 98.30%. All 10 did. 95% interval 98.447–98.575% (descriptive). V01 98.53%. V02 98.39% (lowest). V03 98.58%. V04 98.57%. V05 98.62%. V06 98.47%. V07 98.44%. V08 98.63%. V09 98.49%. V10 98.39% (lowest). </desc>
+<rect width="414" height="925" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="16" aria-hidden="true">
+<text x="12" y="22" fill="#963d17" font-size="14" font-weight="700" text-anchor="start">MNIST  ·  Two training recipes</text>
+<text x="12" y="55" fill="#172e40" font-size="26" font-weight="700" text-anchor="start">MNIST accuracy by start</text>
+<text x="12" y="80" fill="#405666" font-size="16" font-weight="400" text-anchor="start">Same 10,000 previously exposed images.</text>
+<text x="12" y="102" fill="#405666" font-size="16" font-weight="400" text-anchor="start">Both rules required 10 starts. All 20 finished.</text>
+<path d="M12 119L402 119" stroke="#adbfc7" stroke-width="1"/>
+<text x="12" y="144" fill="#172e40" font-size="21" font-weight="700" text-anchor="start">Direct 511</text>
+<text x="402" y="144" fill="#963d17" font-size="17" font-weight="700" text-anchor="end">Completed miss</text>
+<text x="12" y="169" fill="#172e40" font-size="16" font-weight="700" text-anchor="start">Mean 99.056%    ·    Sample SD 0.120 pp</text>
+<text x="12" y="193" fill="#172e40" font-size="16" font-weight="400" text-anchor="start">Need mean ≥ 99.10% and 9 starts ≥ 99% (6 met)</text>
+<text x="12" y="214" fill="#172e40" font-size="16" font-weight="400" text-anchor="start">Lower 95% limit 98.970% (must exceed 99.00%)</text>
+<path d="M52 263L329 263" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 285L329 285" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 307L329 307" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 329L329 329" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 351L329 351" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 373L329 373" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 395L329 395" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 417L329 417" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 439L329 439" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 461L329 461" stroke="#dbe4e7" stroke-width="1"/>
+<text x="90" y="244" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">98.30</text>
+<path d="M90 250L90 472" stroke="#c1cfd5" stroke-width="1"/>
+<text x="177.5" y="244" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">98.65</text>
+<path d="M177.5 250L177.5 472" stroke="#c1cfd5" stroke-width="1"/>
+<text x="265" y="244" fill="#172e40" font-size="14" font-weight="700" text-anchor="middle">99.00</text>
+<path d="M265 250L265 472" stroke="#172e40" stroke-width="2"/>
+<text x="315" y="244" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">99.20</text>
+<path d="M315 250L315 472" stroke="#c1cfd5" stroke-width="1"/>
+<text x="12" y="244" fill="#405666" font-size="14" font-weight="400" text-anchor="start">Start</text>
+<text x="402" y="244" fill="#405666" font-size="14" font-weight="400" text-anchor="end">Acc. %</text>
+<g id="D01">
+<text x="12" y="268" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D01</text>
+<path d="M265 263L257.5 263" stroke="#963d17" stroke-width="2"/>
+<circle cx="257.5" cy="263" r="4.5" fill="#963d17"/>
+<text x="402" y="268" fill="#963d17" font-size="16" font-weight="700" text-anchor="end">98.97%</text>
+</g>
+<g id="D02">
+<text x="12" y="290" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D02</text>
+<path d="M265 285L310 285" stroke="#075d69" stroke-width="2"/>
+<circle cx="310" cy="285" r="4.5" fill="#075d69"/>
+<text x="402" y="290" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.18%</text>
+</g>
+<g id="D03">
+<text x="12" y="312" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D03</text>
+<path d="M265 307L295 307" stroke="#075d69" stroke-width="2"/>
+<circle cx="295" cy="307" r="4.5" fill="#075d69"/>
+<text x="402" y="312" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.12%</text>
+</g>
+<g id="D04">
+<text x="12" y="334" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D04</text>
+<path d="M265 329L242.5 329" stroke="#963d17" stroke-width="2"/>
+<circle cx="242.5" cy="329" r="4.5" fill="#963d17"/>
+<text x="402" y="334" fill="#963d17" font-size="16" font-weight="700" text-anchor="end">98.91%</text>
+</g>
+<g id="D05">
+<text x="12" y="356" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D05</text>
+<path d="M265 351L310 351" stroke="#075d69" stroke-width="2"/>
+<circle cx="310" cy="351" r="4.5" fill="#075d69"/>
+<text x="402" y="356" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.18%</text>
+</g>
+<g id="D06">
+<text x="12" y="378" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D06</text>
+<path d="M265 373L237.5 373" stroke="#963d17" stroke-width="2"/>
+<path d="M237.5 367l6 6 -6 6 -6 -6Z" fill="#963d17"/>
+<text x="402" y="378" fill="#963d17" font-size="16" font-weight="700" text-anchor="end">98.89%</text>
+</g>
+<g id="D07">
+<text x="12" y="400" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D07</text>
+<path d="M265 395L270 395" stroke="#075d69" stroke-width="2"/>
+<circle cx="270" cy="395" r="4.5" fill="#075d69"/>
+<text x="402" y="400" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.02%</text>
+</g>
+<g id="D08">
+<text x="12" y="422" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D08</text>
+<path d="M265 417L302.5 417" stroke="#075d69" stroke-width="2"/>
+<circle cx="302.5" cy="417" r="4.5" fill="#075d69"/>
+<text x="402" y="422" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.15%</text>
+</g>
+<g id="D09">
+<text x="12" y="444" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D09</text>
+<path d="M265 439L312.5 439" stroke="#075d69" stroke-width="2"/>
+<circle cx="312.5" cy="439" r="4.5" fill="#075d69"/>
+<text x="402" y="444" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">99.19%</text>
+</g>
+<g id="D10">
+<text x="12" y="466" fill="#405666" font-size="15" font-weight="700" text-anchor="start">D10</text>
+<path d="M265 461L252.5 461" stroke="#963d17" stroke-width="2"/>
+<circle cx="252.5" cy="461" r="4.5" fill="#963d17"/>
+<text x="402" y="466" fill="#963d17" font-size="16" font-weight="700" text-anchor="end">98.95%</text>
+</g>
+<path d="M12 491L402 491" stroke="#adbfc7" stroke-width="1"/>
+<text x="12" y="516" fill="#172e40" font-size="21" font-weight="700" text-anchor="start">Raw 377</text>
+<text x="402" y="516" fill="#075d69" font-size="17" font-weight="700" text-anchor="end">Arithmetic pass</text>
+<text x="12" y="541" fill="#172e40" font-size="16" font-weight="700" text-anchor="start">Mean 98.511%    ·    Sample SD 0.089 pp</text>
+<text x="12" y="565" fill="#172e40" font-size="16" font-weight="400" text-anchor="start">All 10 must reach 98.30%. All 10 did.</text>
+<text x="12" y="586" fill="#172e40" font-size="16" font-weight="400" text-anchor="start">95% interval 98.447–98.575% (descriptive)</text>
+<path d="M52 635L329 635" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 657L329 657" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 679L329 679" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 701L329 701" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 723L329 723" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 745L329 745" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 767L329 767" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 789L329 789" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 811L329 811" stroke="#dbe4e7" stroke-width="1"/>
+<path d="M52 833L329 833" stroke="#dbe4e7" stroke-width="1"/>
+<text x="90" y="616" fill="#172e40" font-size="14" font-weight="700" text-anchor="middle">98.30</text>
+<path d="M90 622L90 844" stroke="#172e40" stroke-width="2"/>
+<text x="177.5" y="616" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">98.65</text>
+<path d="M177.5 622L177.5 844" stroke="#c1cfd5" stroke-width="1"/>
+<text x="265" y="616" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">99.00</text>
+<path d="M265 622L265 844" stroke="#c1cfd5" stroke-width="1"/>
+<text x="315" y="616" fill="#405666" font-size="14" font-weight="400" text-anchor="middle">99.20</text>
+<path d="M315 622L315 844" stroke="#c1cfd5" stroke-width="1"/>
+<text x="12" y="616" fill="#405666" font-size="14" font-weight="400" text-anchor="start">Start</text>
+<text x="402" y="616" fill="#405666" font-size="14" font-weight="400" text-anchor="end">Acc. %</text>
+<g id="V01">
+<text x="12" y="640" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V01</text>
+<path d="M90 635L147.5 635" stroke="#075d69" stroke-width="2"/>
+<circle cx="147.5" cy="635" r="4.5" fill="#075d69"/>
+<text x="402" y="640" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.53%</text>
+</g>
+<g id="V02">
+<text x="12" y="662" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V02</text>
+<path d="M90 657L112.5 657" stroke="#075d69" stroke-width="2"/>
+<path d="M112.5 651l6 6 -6 6 -6 -6Z" fill="#075d69"/>
+<text x="402" y="662" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.39%</text>
+</g>
+<g id="V03">
+<text x="12" y="684" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V03</text>
+<path d="M90 679L160 679" stroke="#075d69" stroke-width="2"/>
+<circle cx="160" cy="679" r="4.5" fill="#075d69"/>
+<text x="402" y="684" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.58%</text>
+</g>
+<g id="V04">
+<text x="12" y="706" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V04</text>
+<path d="M90 701L157.5 701" stroke="#075d69" stroke-width="2"/>
+<circle cx="157.5" cy="701" r="4.5" fill="#075d69"/>
+<text x="402" y="706" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.57%</text>
+</g>
+<g id="V05">
+<text x="12" y="728" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V05</text>
+<path d="M90 723L170 723" stroke="#075d69" stroke-width="2"/>
+<circle cx="170" cy="723" r="4.5" fill="#075d69"/>
+<text x="402" y="728" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.62%</text>
+</g>
+<g id="V06">
+<text x="12" y="750" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V06</text>
+<path d="M90 745L132.5 745" stroke="#075d69" stroke-width="2"/>
+<circle cx="132.5" cy="745" r="4.5" fill="#075d69"/>
+<text x="402" y="750" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.47%</text>
+</g>
+<g id="V07">
+<text x="12" y="772" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V07</text>
+<path d="M90 767L125 767" stroke="#075d69" stroke-width="2"/>
+<circle cx="125" cy="767" r="4.5" fill="#075d69"/>
+<text x="402" y="772" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.44%</text>
+</g>
+<g id="V08">
+<text x="12" y="794" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V08</text>
+<path d="M90 789L172.5 789" stroke="#075d69" stroke-width="2"/>
+<circle cx="172.5" cy="789" r="4.5" fill="#075d69"/>
+<text x="402" y="794" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.63%</text>
+</g>
+<g id="V09">
+<text x="12" y="816" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V09</text>
+<path d="M90 811L137.5 811" stroke="#075d69" stroke-width="2"/>
+<circle cx="137.5" cy="811" r="4.5" fill="#075d69"/>
+<text x="402" y="816" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.49%</text>
+</g>
+<g id="V10">
+<text x="12" y="838" fill="#405666" font-size="15" font-weight="700" text-anchor="start">V10</text>
+<path d="M90 833L112.5 833" stroke="#075d69" stroke-width="2"/>
+<path d="M112.5 827l6 6 -6 6 -6 -6Z" fill="#075d69"/>
+<text x="402" y="838" fill="#075d69" font-size="16" font-weight="700" text-anchor="end">98.39%</text>
+</g>
+<path d="M12 858L402 858" stroke="#adbfc7" stroke-width="1"/>
+<text x="12" y="882" fill="#172e40" font-size="16" font-weight="400" text-anchor="start">Dark line = cutoff. Diamond = lowest.</text>
+<text x="12" y="906" fill="#405666" font-size="16" font-weight="400" text-anchor="start">Unpaired rosters. SD in percentage points.</text>
+</g>
+</svg>

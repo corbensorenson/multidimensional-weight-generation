@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+if [ "${1-}" = --qmnist ] && [ "$#" -ne 3 ]; then
+  echo "Usage: ./evaluate --qmnist IMAGES.gz LABELS.gz" >&2
+  exit 1
+fi
+case $# in
+  2|3) ;;
+  *) echo "Usage: ./evaluate IMAGES.gz LABELS.gz [EXPORT]" >&2; exit 1 ;;
+esac
+umask 077
+base=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/digits.XXXXXXXX")
+trap 'rm -f "$tmp/evaluator"; rmdir "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+crypto=
+if [ "$(uname -s)" != Darwin ]; then crypto=-lcrypto; fi
+"${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off \
+  "$base/evaluate.cpp" -o "$tmp/evaluator" -lz $crypto
+"$tmp/evaluator" "$base" "$@"

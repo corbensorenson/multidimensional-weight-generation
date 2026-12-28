@@ -1,0 +1,4 @@
+440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609  train-images-idx3-ubyte.gz
+3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c  train-labels-idx1-ubyte.gz
+43fc22bf7498b8fc98de98369d72f752d0deabc280a43a7bcc364ab19e57b375  qmnist-test-images-idx3-ubyte.gz
+9fbcbe594c3766fdf4f0b15c5165dc0d1e57ac604e01422608bb72c906030d06  qmnist-test-labels-idx2-int.gz

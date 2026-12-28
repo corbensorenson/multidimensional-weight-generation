@@ -1,0 +1,5 @@
+task	head	runs	warmup_per_run	timed_per_run	checked_features	defined_weights	retained_weights	packet_B	table_B	matrix_and_bias_B	payload_B	median_cpu_us	median_wall_us	median_peak_rss_B	max_top1_disagreements	max_abs_probability_gap	scalar_queries	mean_lookup_cpu_ns	min_amplitude_reads	mean_amplitude_reads	max_amplitude_reads	max_abs_weight_gap
+digits	direct	6	16	4096	512	20480	0	574	25344	0	25918	4.1990966796875	5.70947265625	1441792.0	0	0.0000018199587101808135	20480	140.576171875	13	16.625	24	1.9084179569972548E-8
+digits	materialized	6	16	4096	512	20480	20480	0	0	81960	81960	28.8558349609375	36.2591552734375	1507328.0	0	0.0000016770880792993381	NA	NA	NA	NA	NA	NA
+fashion	direct	6	16	4096	512	20480	0	574	25344	0	25918	4.4874267578125	6.513916015625	1441792.0	0	0.0000019030841078571115	20480	154.296875	12	15.796875	20	1.9909705883947026E-8
+fashion	materialized	6	16	4096	512	20480	20480	0	0	81960	81960	28.505615234375	43.680908203125	1507328.0	0	0.000001954516228752645	NA	NA	NA	NA	NA	NA

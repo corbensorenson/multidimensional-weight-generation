@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What fits in memory? · Projection cache</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.46 "Avenir Next",system-ui,sans-serif;color:#152f3b;background:#eef3f4;--ink:#152f3b;--sub:#49616c;--teal:#006c62;--edge:#d5e1e4;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{max-width:994px;margin:auto;padding:24px}
+h1,h2,p,fieldset{margin:0}
+h1{font-size:clamp(26px,3.5vw,36px);line-height:1.16;letter-spacing:-1.1px}
+h2{font-size:19px;letter-spacing:-.4px}
+header,.row,.scale,.legend,.entry,.snap,.title{display:flex;align-items:center;gap:10px}
+.row,header,.scale{justify-content:space-between}
+header{margin-bottom:17px}
+header p,.note,footer{font-size:14px;color:var(--sub)}
+header p{margin-top:5px}.logo{width:52px;flex:none}
+button,input,summary,a,label{touch-action:manipulation}
+button,summary,.pick label{cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{font-size:14px;font-weight:600;background:transparent;border:1px solid #b7cbd0;padding:0 14px;border-radius:10px;min-height:40px}
+button:hover{background:#d7f2ed;border-color:var(--teal)}
+:focus-visible,.pick label:has(:focus-visible){outline:3px solid #d57808;outline-offset:2px}
+section,details{background:white;border:1px solid var(--edge);border-radius:18px;padding:19px 22px;box-shadow:0 6px 15px #16344206;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:1.1fr .86fr 1.24fr;gap:24px}
+fieldset{padding:0;border:0;min-width:0}
+legend,.cap{font-size:14px;font-weight:600;display:block;padding:0;margin-bottom:6px}
+.pick{display:flex;border-radius:11px;background:#eef3f4;padding:3px;gap:2px}
+.pick label{flex:1;border-radius:8px;position:relative;font-weight:600;text-align:center;line-height:39px}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick label:has(:checked){background:var(--ink);color:white}
+.pick label:hover{box-shadow:inset 0 0 0 1px #68818c}
+.entry{border:1px solid #aec5ca;border-radius:10px;height:45px;padding:0 12px}
+.entry span{color:var(--sub);font-size:14px}
+#budget{width:100%;min-width:0;font:600 17px var(--mono);border:0;padding:4px 0}
+.entry:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px #88d5c8}
+#budget:focus{outline:0}
+.entry:has([aria-invalid=true]){border-color:#a1370d}
+.snap{margin-top:14px;flex-wrap:wrap;gap:6px}
+.snap span{font-size:14px;color:var(--sub);margin-right:6px}
+.snap button{font-size:13px;min-height:34px;padding:0 10px;border-radius:8px}
+#summary{font-weight:600;color:var(--teal);font-size:15px;margin-left:auto}
+#summary.warn{color:#97411e}
+.legend{flex-wrap:wrap;font-size:13px;gap:7px 17px;color:var(--sub);margin:8px 0 14px}
+.legend span:before{display:inline-block;content:"";width:11px;height:11px;border-radius:3px;background:var(--shade);vertical-align:-1px;margin-right:5px}
+.legend .limit:before{width:0;border-left:2px dashed #9d3c17;border-radius:0}
+.fixed{--shade:#405b70}.state{--shade:#819eaf}.derived{--shade:#eaa553}.rate{--shade:#00897a}
+.grid{display:grid;grid-template-columns:1fr 2.3fr 1.65fr;gap:23px;align-items:center}
+.head{border-bottom:1px solid var(--edge);padding-bottom:9px;font-size:14px;font-weight:600}
+.scale{font-size:12px;color:var(--sub);font-weight:500;margin-top:4px}
+.policy{padding:16px 0;border-bottom:1px solid var(--edge)}
+.policy h3{font-size:17px;line-height:1.2;margin:0}
+.badge{display:inline-block;font-weight:600;font-size:13px;color:#006253;background:#d7f5ec;padding:2px 9px;border-radius:7px;margin-top:5px}
+.badge.over{background:#fceadf;color:#8d3813}
+.metric{font-size:13px;color:var(--sub)}
+.metric b{font:600 17px var(--mono);color:var(--ink)}
+.track{height:16px;display:flex;position:relative;background:#edf2f4;border-radius:4px;margin:7px 0}
+.track i{background:var(--shade)}
+.track i:first-child{border-radius:4px 0 0 4px}
+.track .rate{border-radius:4px}
+.track em{position:absolute;border-left:2px dashed #933608;top:-4px;bottom:-4px;transform:translateX(-1px)}
+.caption{font-size:13px;color:var(--sub)}
+.mobile{display:none}
+#account{margin:14px 0 6px;font-size:15px}
+#delta{font-weight:600;color:var(--teal);margin-top:10px}
+summary{font-weight:600;font-size:16px}
+table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid var(--edge);padding:5px 2px}
+th:first-child{text-align:left}
+tfoot{color:var(--teal);font-weight:600}
+details p,footer p{margin-top:9px;font-size:14px}
+a{color:var(--teal);font-weight:600;text-underline-offset:3px}
+footer{padding:0 4px}
+@media(max-width:900px){
+ body{padding:14px}section,details{padding:15px}.grid,.controls{gap:13px}
+ .grid{grid-template-columns:1fr 2fr 1.6fr}.logo{display:none}
+}
+@media(max-width:740px){
+ body{padding:12px;max-width:490px}h1{font-size:23px}header{gap:6px}header button{padding:0 8px}
+ header p{font-size:13px}.controls{grid-template-columns:1.2fr 1fr;gap:10px}.limitBox{grid-column:1/-1}
+ section,details{padding:13px;margin-bottom:10px;border-radius:14px}
+ .snap{margin-top:9px;gap:5px}.snap span{width:100%}.snap button{padding:0 8px;min-height:37px}
+ #summary{width:100%;font-size:14px;margin:3px 0 0}
+ .legend{margin:8px 0 12px;gap:4px 11px;font-size:12px}
+ .head{display:none}.grid.policy{display:block;padding:12px 0}.policy:first-child{border-top:1px solid var(--edge)}
+ .policy>div:first-child{display:flex;justify-content:space-between;align-items:center}.badge{margin:0}
+ .metric{margin-top:7px}.metric b{font-size:15px}.mobile{display:inline;font-size:13px}
+ .track{height:12px;margin:5px 0}.caption{font-size:12px}
+ #account,#delta,.note,footer p{font-size:13px}
+ h2{font-size:17px}summary{font-size:15px}table{font-size:12px}
+}
+@media(max-width:360px){.snap button{font-size:12px;padding:0 6px}.policy h3{font-size:16px}legend,.cap{font-size:13px}header p{font-size:12px}.pick label{font-size:14px}table{font-size:11px}}
+.factor{--shade:#9554a0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.stats div{background:#eff6f6;padding:10px 13px;border-radius:9px;color:#254654;font-size:13px}
+.stats b{display:block;color:var(--teal);font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stats small{display:block;font-size:12px;color:var(--sub)}
+.untimed{font-weight:600;color:#77512d}
+@media(max-width:740px){
+ .stats{gap:4px}.stats div{font-size:12px;padding:6px}.stats b{font-size:18px}.stats small{font-size:11px}
+ .untimed{margin-top:7px}.snap button{padding:0 6px}
+}
+</style>
+</head>
+<body>
+<header><div class="title">
+<svg class="logo" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="13" fill="#152f3b"/><path d="M11 14H41M11 26H30M11 38H23" stroke="#87eddb" stroke-width="5"/><path d="M36 21V43" stroke="#feb960" stroke-width="3" stroke-dasharray="4 3"/></svg>
+<div><h1>What fits in memory?</h1><p>Three timed readers and one recalculated storage estimate.</p></div></div><button id="reset">Reset</button></header>
+<main>
+<section aria-label="Select a measurement">
+<div class="controls">
+<fieldset><legend>Model width</legend><div class="pick">
+<label><input name="width" type="radio" value="64">64</label>
+<label><input name="width" type="radio" value="128">128</label>
+<label><input name="width" type="radio" value="256" checked>256</label>
+</div></fieldset>
+<fieldset><legend>Active streams</legend><div class="pick">
+<label><input name="streams" type="radio" value="1" checked>1</label>
+<label><input name="streams" type="radio" value="8">8</label>
+</div></fieldset>
+<div class="limitBox"><label for="budget" class="cap">Tensor memory limit</label><div class="entry"><input id="budget" inputmode="numeric" autocomplete="off" spellcheck="false" value="5,000,000" aria-describedby="summary"><span>bytes</span></div></div>
+</div>
+<div class="snap"><span>Set the limit exactly to</span>
+<button data-policy="full">Full</button><button data-policy="dense">Dense only</button><button data-policy="blocks">Blocks</button><button data-policy="direct">Direct</button>
+<div id="summary" role="status"></div></div>
+</section>
+<section aria-labelledby="heading">
+<h2 id="heading">Storage and speed</h2>
+<div class="stats" aria-live="polite">
+<div><b id="projection"></b>Projection bytes<small>Dense only ÷ Blocks</small></div>
+<div><b id="ratio"></b>Total bytes<small>Dense only ÷ Blocks</small></div>
+<div><b id="speed"></b>Measured speed<small>Blocks ÷ Full</small></div>
+</div>
+<p id="delta"></p>
+<p class="note">Dense only estimates storage after releasing the factors. The speed comparison uses the original Full reader.</p>
+<div class="legend">
+<span class="fixed">Other parameters + buffers</span><span class="factor">Projection factors</span><span class="state">Stream state</span><span class="derived">Derived cache</span><span class="limit">Limit</span><span class="rate">Throughput</span>
+</div>
+<div class="head grid"><div>Policy</div><div>Total tensor bytes<div class="scale">0 <span id="memMax"></span></div></div><div>Combined bytes/s<div class="scale">0 <span id="rateMax"></span></div></div></div>
+<div id="rows"></div>
+<p id="account"></p><p class="note">Count shared tensors once per reader. The limit excludes temporary products, runtime and allocation overhead. Peak process memory can be higher.</p>
+<p class="note">Bars start at zero and share a scale within each measure for the selected setting. Speeds combine all streams. Small timing differences do not establish a speed ranking.</p>
+</section>
+<details id="times"><summary>Six passes per timed reader</summary>
+<p id="duration"></p>
+<table><thead><tr><th scope="col">Pass</th><th scope="col">Full</th><th scope="col">Blocks</th><th scope="col">Direct</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p>Times are in milliseconds. Throughput divides the combined input bytes by the median elapsed seconds. Each reader warmed up once. The benchmark used all six policy orders and included reset and consumption. Loading, construction and sampling were excluded.</p>
+</details>
+<details><summary>What stays in memory?</summary>
+<p><b>Full</b> keeps all trained factors and the six matrices generated from them. <b>Dense only</b> would release the projection factors after expansion and keep the matrices. It has no recorded timings. <b>Blocks</b> keeps 16 small 8 × 8 matrices per projection and applies the remaining factor separately. <b>Direct</b> rebuilds those blocks at each use and discards them. All three timed readers keep the trained parameters and current context.</p>
+<p id="weights"></p>
+<p>Resetting context clears the stream state. Cached values survive a context reset and must be rebuilt when the trained parameters change.</p>
+</details>
+</main>
+<footer>
+<p>Historical CPU measurements on arm64 Darwin, one computation thread, PyTorch 2.8.0. One frozen checkpoint per width. Other work was running. The chip model was unrecorded. These rates carry no hardware guarantee.</p>
+<p>Read the accompanying <a href="../results/other-tests/cache.md">method notes</a> or inspect the <a href="../results/other-tests/cache.tsv">18 measurements</a>. The chart itself works offline from this file alone.</p>
+</footer>
+<script type="text/plain" id="archive">
+width	streams	policy	parameters	parameter_B	buffer_B	derived_B	state_B_per_stream	resident_payload_B	pass1_s	pass2_s	pass3_s	pass4_s	pass5_s	pass6_s	median_s	bytes_per_s
+64	1	full	85770	343080	384	294912	98624	737000	0.09599412498937454	0.07109958400542382	0.0895786669861991	0.05156645800161641	0.12083524999616202	0.05739958299091086	0.080339125496	1194.934590
+64	1	blocks	85770	343080	384	24576	98624	466664	0.15269858299870975	0.1742677080037538	0.12107837499934249	0.23319483301020227	0.13795541699801106	0.19616033299826086	0.163483145501	587.216497
+64	1	direct	85770	343080	384	0	98624	442088	0.15549008300877176	0.15917529200669378	0.21394191699801013	0.14673662499990314	0.2146417920012027	0.14263183399452828	0.157332687508	610.171996
+64	8	full	85770	343080	384	294912	98624	1427368	0.11884774999634828	0.09891124999558087	0.1306515830074204	0.16890120900643524	0.15280658299161587	0.17834862500603776	0.141729083000	5418.789029
+64	8	blocks	85770	343080	384	24576	98624	1157032	0.3069564579927828	0.4608578750048764	0.30053991700697225	0.2431024170073215	0.2536769580037799	0.33520974998828024	0.303748187500	2528.410149
+64	8	direct	85770	343080	384	0	98624	1132456	0.29827795799064916	0.254134791000979	0.2893966669944348	0.41413879199535586	0.34765633300412446	0.25875462499971036	0.293837312493	2613.691207
+128	1	full	288138	1152552	384	1179648	197184	2529768	0.10056958299537655	0.13781629200093448	0.07697370900132228	0.059585958006209694	0.08560812500945758	0.08370616698812228	0.084657145999	1133.985783
+128	1	blocks	288138	1152552	384	24576	197184	1374696	0.17699491599341854	0.1496972500026459	0.1260877909953706	0.12598574999719858	0.1454974999942351	0.14254104100109544	0.144019270498	666.577463
+128	1	direct	288138	1152552	384	0	197184	1350120	0.2341958750039339	0.16117833300086204	0.15300325000134762	0.16810816699580755	0.12604183400981128	0.17261204100213945	0.164643249998	583.078869
+128	8	full	288138	1152552	384	1179648	197184	3910056	0.1195359169942094	0.12122170900693163	0.11340216599637643	0.1243811669992283	0.11048108398972545	0.15579824999440461	0.120378813001	6379.860217
+128	8	blocks	288138	1152552	384	24576	197184	2754984	0.28443258299375884	0.2727569169946946	0.24239829198631924	0.3509845829976257	0.2489070419978816	0.2312656669964781	0.260831979496	2944.424229
+128	8	direct	288138	1152552	384	0	197184	2730408	0.24775433300237637	0.2661371669964865	0.3023563330061734	0.25063133299408946	0.33484100000350736	0.27653054099937435	0.271333853998	2830.461399
+256	1	full	1049226	4196904	384	4718592	394304	9310184	0.10864774999208748	0.1280911659996491	0.08750987499661278	0.12487391699687578	0.11954412500199396	0.06486641700030304	0.114095937497	841.397179
+256	1	blocks	1049226	4196904	384	24576	394304	4616168	0.22703254201042	0.2221952920081094	0.16748404200188816	0.16268933399987873	0.21139408300223295	0.18251220899401233	0.196953145998	487.425573
+256	1	direct	1049226	4196904	384	0	394304	4591592	0.23029225000937004	0.2592048750084359	0.18562508300237823	0.20767979200172704	0.22122512500209268	0.20980087500356603	0.215513000003	445.448766
+256	8	full	1049226	4196904	384	4718592	394304	12070312	0.2802905420103343	0.41434245799609926	0.29598712499137037	0.3394265840033768	0.28560087499499787	0.3419134580035461	0.317706854497	2417.322727
+256	8	blocks	1049226	4196904	384	24576	394304	7376296	0.510569291000138	0.4941085419995943	0.5053772079991177	0.6715306250116555	0.396612707991153	0.432663291998324	0.499742874999	1536.790294
+256	8	direct	1049226	4196904	384	0	394304	7351720	0.472401582999737	0.5232664590002969	0.5598045420047129	0.5729231249861186	0.4538342500018189	0.41655495899613015	0.497834021000	1542.682837
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const budget=el('budget'),names={full:'Full',dense:'Dense only',blocks:'Blocks',direct:'Direct'};
+const records=el('archive').textContent.trim().split('\n').slice(1).map(line=>{
+ const v=line.split('\t');
+ return {width:+v[0],n:+v[1],policy:v[2],params:+v[3],bytes:+v[4],buffers:+v[5],cache:+v[6],
+   state:+v[7],total:+v[8],times:v.slice(9,15).map(Number),median:+v[15],rate:+v[16]};
+});
+const pick=name=>+document.querySelector('input[name="'+name+'"]:checked').value;
+const selected=()=>records.filter(r=>r.width===pick('width')&&r.n===pick('streams'));
+function costs(){
+ const [full,blocks,direct]=selected();
+ const d=full.width,factors=4*6*16*((3*d/8)*(d/8)+16+4);
+ const dense={policy:'dense',total:full.total-factors,cache:full.cache};
+ return {factors,dense,list:[full,dense,blocks,direct]};
+}
+function limit(){
+ const s=budget.value.trim();
+ if(!/^(?:[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)$/.test(s))return null;
+ const n=Number(s.replaceAll(',',''));
+ return Number.isSafeInteger(n)?n:null;
+}
+function draw(){
+ const rows=selected(),{width,n,params,bytes,buffers,state}=rows[0];
+ const {factors,dense,list}=costs();
+ const cap=limit(),fits=list.filter(r=>r.total<=cap).length;
+ const top=rows[0].total,peak=Math.ceil(Math.max(...rows.map(r=>r.rate))/100)*100;
+ const title=n===1?'1 stream':'8 streams';
+ el('heading').textContent='Width '+width+' · '+title;
+ el('summary').className=cap===null||!fits?'warn':'';
+ budget.setAttribute('aria-invalid',cap===null);
+ el('summary').textContent=cap===null?'Enter a whole number of bytes, zero or more.':fits===0?'None fit. Add '+fmt(rows[2].total-cap)+' bytes for Direct.':fits===4?'All four fit.':fits===3?'All except Full fit.':fits===2?'Blocks and Direct fit.':'Only Direct fits.';
+ el('memMax').textContent=fmt(top);el('rateMax').textContent=fmt(peak);
+ const bar=(c,f)=>'<i class="'+c+'" style="width:'+100*f+'%"></i>';
+ el('rows').innerHTML=list.map(r=>{
+   const measured=r!==dense,held=measured?factors:0;
+   const projectionBytes=held+r.cache;
+   const over=cap!==null&&r.total>cap;
+   const mark=cap!==null&&cap<=top?'<em style="left:'+cap/top*100+'%"></em>':'';
+   const status=cap===null?'Check limit':over?'Over by '+fmt(r.total-cap)+' B':r.total===cap?'Exact fit':'Fits';
+   return '<div class="grid policy" data-id="'+r.policy+'"><div><h3>'+names[r.policy]+'</h3><span class="badge'+(over?' over':'')+'">'+status+'</span></div>'+
+     '<div class="metric"><div class="row"><span class="mobile">Tensor bytes</span><b>'+fmt(r.total)+' B</b></div><div class="track" aria-hidden="true">'+
+     bar('fixed',(bytes+buffers-factors)/top)+bar('factor',held/top)+bar('state',n*state/top)+bar('derived',r.cache/top)+mark+'</div><div class="caption">Projections · '+fmt(projectionBytes)+' B</div></div>'+
+     (measured?'<div class="metric"><div class="row"><span class="mobile">Combined</span><b>'+fmt(Math.round(r.rate))+' B/s</b></div><div class="track" aria-hidden="true">'+bar('rate',r.rate/peak)+
+     '</div><div class="caption">Median · '+(r.median*1000).toFixed(3)+' ms</div></div>':'<div class="untimed">Recalculated<br>No timing</div>')+'</div>';
+ }).join('');
+ el('projection').textContent=(dense.cache/(factors+rows[1].cache)).toFixed(2)+'×';
+ el('ratio').textContent=(dense.total/rows[1].total).toFixed(2)+'×';
+ el('speed').textContent=(100*rows[1].rate/rows[0].rate).toFixed(1)+'%';
+ el('delta').textContent='Blocks saves '+fmt(dense.total-rows[1].total)+' B against Dense only. Direct saves another '+fmt(rows[1].cache)+' B.';
+ el('account').textContent='Full includes '+fmt(factors)+' B of factors that Dense only could release. Blocks keeps those factors plus '+fmt(rows[1].cache)+' B of generated blocks. Every row includes '+fmt(bytes-factors)+' B of other parameters, '+fmt(buffers)+' B of buffers and '+fmt(n*state)+' B of state ('+n+' × '+fmt(state)+' B).';
+ el('weights').textContent='The original model has '+fmt(params)+' trained values. Its six projections use '+fmt(factors/4)+' of them to define '+fmt(6*3*width*width)+' inner weights. Each value occupies four bytes.';
+ el('duration').textContent='Each pass reads '+fmt(96*n)+' bytes ('+n+' × 96).';
+ const timeRow=(name,fn)=>'<tr><th scope="row">'+name+'</th>'+rows.map(r=>'<td>'+(fn(r)*1000).toFixed(3)+'</td>').join('')+'</tr>';
+ document.querySelector('tbody').innerHTML=rows[0].times.map((_,i)=>timeRow(i+1,r=>r.times[i])).join('');
+ document.querySelector('tfoot').innerHTML=timeRow('Median',r=>r.median);
+}
+for(const b of document.querySelectorAll('button[data-policy]'))b.onclick=()=>{
+ budget.value=fmt(costs().list.find(r=>r.policy===b.dataset.policy).total);draw();
+};
+for(const r of document.querySelectorAll('input[type=radio]'))r.onchange=draw;
+budget.oninput=draw;
+budget.onfocus=()=>{if(limit()!==null)budget.value=String(limit())};
+budget.onblur=()=>{if(limit()!==null)budget.value=fmt(limit())};
+el('reset').onclick=()=>{
+ for(const r of document.querySelectorAll('input[type=radio]'))r.checked=r.defaultChecked;
+ budget.value=budget.defaultValue;document.querySelectorAll('details').forEach(d=>d.open=false);draw();
+};
+draw();
+</script>
+</body>
+</html>

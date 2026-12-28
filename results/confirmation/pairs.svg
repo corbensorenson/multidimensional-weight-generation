@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 654" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">Direct and ordinary 511 by start</title>
+<desc id="desc">Paired starts. Direct minus ordinary accuracy in percentage points. Positive favors Direct and negative favors ordinary. Each pair shares a seed. Both recipes specify 511 trained values and equal update counts. Compute differs. D01 98.97%, O01 98.39%, +0.58 pp. D02 99.18%, O02 98.34%, +0.84 pp. D03 99.12%, O03 98.50%, +0.62 pp. D04 98.91%, O04 98.50%, +0.41 pp. D05 99.18%, O05 98.40%, +0.78 pp. D06 98.89%, O06 98.49%, +0.40 pp. D07 99.02%, O07 98.52%, +0.50 pp. D08 99.15%, O08 98.43%, +0.72 pp. D09 99.19%, O09 98.56%, +0.63 pp. D10 98.95%, O10 98.36%, +0.59 pp. Direct higher. Means    D 99.056%    O 98.449%. Mean difference +0.607 pp. 95% CI [+0.503, +0.711] pp. Paired t interval across starts. SD 0.146 pp. CPU seconds    D 12932.87    O 6732.41.</desc>
+<rect width="436" height="654" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" aria-hidden="true">
+<text x="12" y="23" font-size="15" fill="#963d17" font-weight="700" text-anchor="start">Paired starts</text>
+<text x="12" y="56" font-size="26" fill="#172e40" font-weight="700" text-anchor="start">Direct vs ordinary 511</text>
+<text x="12" y="82" font-size="17" fill="#405666" font-weight="400" text-anchor="start">Accuracy difference in percentage points (pp)</text>
+<text x="12" y="105" font-size="16" fill="#405666" font-weight="400" text-anchor="start">D minus O    ·    One matched seed per row</text>
+<path d="M12 120L424 120" stroke="#b2c5cb" stroke-width="1"/>
+<text x="12" y="149" font-size="15" fill="#405666" font-weight="700" text-anchor="start">Pair</text>
+<text x="99" y="149" font-size="16" fill="#172e40" font-weight="700" text-anchor="end">D %</text>
+<text x="162" y="149" font-size="16" fill="#172e40" font-weight="700" text-anchor="end">O %</text>
+<text x="188" y="149" font-size="14" fill="#405666" font-weight="400" text-anchor="middle">-0.84</text>
+<text x="268" y="149" font-size="15" fill="#172e40" font-weight="700" text-anchor="middle">0</text>
+<text x="348" y="149" font-size="14" fill="#405666" font-weight="400" text-anchor="middle">+0.84</text>
+<text x="424" y="149" font-size="16" fill="#405666" font-weight="700" text-anchor="end">pp</text>
+<path d="M188 173L348 173" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 199L348 199" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 225L348 225" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 251L348 251" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 277L348 277" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 303L348 303" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 329L348 329" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 355L348 355" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 381L348 381" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 407L348 407" stroke="#dce4e7" stroke-width="1"/>
+<path d="M188 158L188 452" stroke="#c0d1d6" stroke-width="1"/>
+<path d="M268 158L268 452" stroke="#172e40" stroke-width="2"/>
+<path d="M348 158L348 452" stroke="#c0d1d6" stroke-width="1"/>
+<g id="pair01">
+<text x="12" y="178" font-size="16" fill="#405666" font-weight="700" text-anchor="start">01</text>
+<text x="99" y="178" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.97</text>
+<text x="162" y="178" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.39</text>
+<path d="M268 173L323.238095238 173" stroke="#075d69" stroke-width="3"/>
+<circle cx="323.238095238" cy="173" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="178" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.58</text>
+</g>
+<g id="pair02">
+<text x="12" y="204" font-size="16" fill="#405666" font-weight="700" text-anchor="start">02</text>
+<text x="99" y="204" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.18</text>
+<text x="162" y="204" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.34</text>
+<path d="M268 199L348 199" stroke="#075d69" stroke-width="3"/>
+<circle cx="348" cy="199" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="204" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.84</text>
+</g>
+<g id="pair03">
+<text x="12" y="230" font-size="16" fill="#405666" font-weight="700" text-anchor="start">03</text>
+<text x="99" y="230" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.12</text>
+<text x="162" y="230" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.50</text>
+<path d="M268 225L327.047619048 225" stroke="#075d69" stroke-width="3"/>
+<circle cx="327.047619048" cy="225" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="230" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.62</text>
+</g>
+<g id="pair04">
+<text x="12" y="256" font-size="16" fill="#405666" font-weight="700" text-anchor="start">04</text>
+<text x="99" y="256" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.91</text>
+<text x="162" y="256" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.50</text>
+<path d="M268 251L307.047619048 251" stroke="#075d69" stroke-width="3"/>
+<circle cx="307.047619048" cy="251" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="256" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.41</text>
+</g>
+<g id="pair05">
+<text x="12" y="282" font-size="16" fill="#405666" font-weight="700" text-anchor="start">05</text>
+<text x="99" y="282" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.18</text>
+<text x="162" y="282" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.40</text>
+<path d="M268 277L342.285714286 277" stroke="#075d69" stroke-width="3"/>
+<circle cx="342.285714286" cy="277" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="282" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.78</text>
+</g>
+<g id="pair06">
+<text x="12" y="308" font-size="16" fill="#405666" font-weight="700" text-anchor="start">06</text>
+<text x="99" y="308" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.89</text>
+<text x="162" y="308" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.49</text>
+<path d="M268 303L306.095238095 303" stroke="#075d69" stroke-width="3"/>
+<circle cx="306.095238095" cy="303" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="308" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.40</text>
+</g>
+<g id="pair07">
+<text x="12" y="334" font-size="16" fill="#405666" font-weight="700" text-anchor="start">07</text>
+<text x="99" y="334" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.02</text>
+<text x="162" y="334" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.52</text>
+<path d="M268 329L315.619047619 329" stroke="#075d69" stroke-width="3"/>
+<circle cx="315.619047619" cy="329" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="334" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.50</text>
+</g>
+<g id="pair08">
+<text x="12" y="360" font-size="16" fill="#405666" font-weight="700" text-anchor="start">08</text>
+<text x="99" y="360" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.15</text>
+<text x="162" y="360" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.43</text>
+<path d="M268 355L336.571428571 355" stroke="#075d69" stroke-width="3"/>
+<circle cx="336.571428571" cy="355" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="360" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.72</text>
+</g>
+<g id="pair09">
+<text x="12" y="386" font-size="16" fill="#405666" font-weight="700" text-anchor="start">09</text>
+<text x="99" y="386" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">99.19</text>
+<text x="162" y="386" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.56</text>
+<path d="M268 381L328 381" stroke="#075d69" stroke-width="3"/>
+<circle cx="328" cy="381" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="386" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.63</text>
+</g>
+<g id="pair10">
+<text x="12" y="412" font-size="16" fill="#405666" font-weight="700" text-anchor="start">10</text>
+<text x="99" y="412" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.95</text>
+<text x="162" y="412" font-size="16" fill="#172e40" font-weight="400" text-anchor="end">98.36</text>
+<path d="M268 407L324.19047619 407" stroke="#075d69" stroke-width="3"/>
+<circle cx="324.19047619" cy="407" r="5" stroke="#075d69" stroke-width="2" fill="#075d69"/>
+<text x="424" y="412" font-size="16" fill="#075d69" font-weight="700" text-anchor="end">+0.59</text>
+</g>
+<path d="M12 423L424 423" stroke="#adc2ca" stroke-width="1"/>
+<text x="12" y="447" font-size="16" fill="#172e40" font-weight="700" text-anchor="start">Mean and 95% CI</text>
+<path d="M315.863537822 441L335.755509797 441" stroke="#172e40" stroke-width="3"/>
+<path d="M315.863537822 434L315.863537822 448" stroke="#172e40" stroke-width="2"/>
+<path d="M335.755509797 434L335.755509797 448" stroke="#172e40" stroke-width="2"/>
+<path id="mean" d="M325.80952381 434l7 7 -7 7 -7 -7Z" fill="#075d69"/>
+<text x="424" y="447" font-size="15" fill="#172e40" font-weight="700" text-anchor="end">+0.607</text>
+<text x="12" y="480" font-size="21" fill="#172e40" font-weight="700" text-anchor="start">Direct higher</text>
+<text x="12" y="505" font-size="17" fill="#172e40" font-weight="700" text-anchor="start">Means    D 99.056%    O 98.449%</text>
+<text x="12" y="529" font-size="17" fill="#172e40" font-weight="400" text-anchor="start">95% CI [+0.503, +0.711] pp</text>
+<text x="12" y="551" font-size="16" fill="#405666" font-weight="400" text-anchor="start">Paired t interval across starts. SD 0.146 pp.</text>
+<path d="M12 568L424 568" stroke="#adc2ca" stroke-width="1"/>
+<text x="12" y="593" font-size="16" fill="#172e40" font-weight="700" text-anchor="start">511 values each. Compute differs per update.</text>
+<text x="12" y="616" font-size="16" fill="#405666" font-weight="400" text-anchor="start">CPU seconds    D 12932.87    O 6732.41</text>
+<text x="12" y="639" font-size="16" fill="#405666" font-weight="400" text-anchor="start">Training CPU includes spent time on failures.</text>
+</g>
+</svg>

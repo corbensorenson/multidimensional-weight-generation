@@ -1,0 +1,59 @@
+#!/bin/sh
+set -euC
+umask 077
+export LC_ALL=C PATH=/usr/bin:/bin
+unset CDPATH Q_ROOT
+test "$#" = 2 || { echo "Supply archive directory and new scratch directory" >&2; exit 1; }
+case "$1" in /*) ;; *) exit 1;; esac
+case "$2" in /*) ;; *) exit 1;; esac
+cd -P "$(dirname "$0")"
+kit=$PWD
+# Pin the five numerical inputs and checks. The parent README is documentation.
+(cd .. && shasum -a 256 --quiet -c - <<'TABLES'
+cb87f8db2b9ae67c0cc4f24f95da42c70ae2d8906d8f7461f482c83fa9a78fa1  by-start.tsv
+26bb7fa0417e199b4eda752d2439eca6cf295a5bb8698d9cb0890f65709b41d0  check.awk
+67748a21e2a2525b77ed846b7d4c7d311fd9d5c396dd0a90f914200043b371bb  summary.txt
+24e07a4c4d669f6ed872ff4803927c30cebb44bc813c9bc232e1c3ddf69b0dc0  timing.awk
+75313e7b8326fe139e1769a87a6daa08427f009e1116c61f80e5678775874463  timing.tsv
+TABLES
+)
+shasum -a 256 --quiet -c SOURCES
+archives=$(cd -P "$1" && pwd -P)
+(cd "$archives" && shasum -a 256 --quiet -c "$kit/inputs.sha256")
+test ! -e "$2" && test ! -L "$2" || exit 1
+mkdir "$2"
+cp -R core "$2/"
+cp study.cpp check.cpp build.sh seeds.tsv launch.sh lane.sh environment.sh compare.awk SOURCES inputs.sha256 run "$2/"
+cp ../check.awk ../by-start.tsv "$2/"
+cd -P "$2"
+shasum -a 256 --quiet -c SOURCES
+export TRAIN_ROOT="$archives/" TMPDIR="$PWD"
+. ./environment.sh
+clang++ --version > toolchain
+sh build.sh study
+sh build.sh check
+shasum -a 256 study check study.cpp check.cpp core/*.hpp seeds.tsv build.sh launch.sh lane.sh environment.sh check.awk compare.awk by-start.tsv > LOCK
+lock=$(shasum -a 256 < LOCK | cut -c1-64)
+sh launch.sh "$lock"
+test "$(cat runs/lanes)" = '0 0'
+test "$(cat runs/audit)" = '50 terminals checked'
+shasum -a 256 --quiet -c FITS.sha256 FITS LOCK
+./check fits > fits.tsv
+test "$(wc -l < fits.tsv)" -eq 51
+test "$(shasum -a 256 < LOCK | cut -c1-64)" = "$lock"
+shasum -a 256 --quiet -c FITS.sha256 FITS LOCK
+test ! -e grading
+mkdir scoring-spent
+Q_ROOT="$archives/" ./study score > scoring-spent/log
+./check scored > scored.tsv
+cut -f1-10 scored.tsv | cmp - fits.tsv
+cut -f1-3,8-14 scored.tsv > local.tsv
+awk -f check.awk local.tsv > local.txt
+rc=0
+awk -f compare.awk by-start.tsv local.tsv > comparison.tsv || rc=$?
+case "$rc" in
+    0) echo 'All 50 pairs of hit counts match.' ;;
+    2) echo 'Hit counts differ. See comparison.tsv in scratch.' >&2 ;;
+    *) echo 'Invalid comparison.' >&2 ;;
+esac
+exit "$rc"

@@ -1,0 +1,7 @@
+event	start	Z_only	P_only	both
+repair	1	36	41	15
+repair	2	39	46	11
+repair	3	36	35	11
+harm	1	8	4	19
+harm	2	13	11	25
+harm	3	13	11	24

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Usage: ./count --help. No install, data, or build products in this tree.
+set -eu
+umask 077
+here=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/count.XXXXXXXX")
+trap 'rm -f "$tmp/count"; rmdir "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+crypto=-lcrypto
+if [ "$(uname -s)" = Darwin ]; then crypto=; fi
+"${CXX:-c++}" -std=c++17 -O2 -fno-fast-math -ffp-contract=off "$here/count.cpp" -lz $crypto -o "$tmp/count"
+"$tmp/count" "$@"

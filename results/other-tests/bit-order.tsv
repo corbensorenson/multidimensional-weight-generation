@@ -1,0 +1,10 @@
+seed	grouping	factor_values	bits_per_byte	fit_and_eval_elapsed_s
+0	fixed	2688	3.6374	401
+0	random	2688	3.5125	441
+0	chosen	2688	3.4868	401
+1	fixed	2688	3.6268	394
+1	random	2688	3.5196	435
+1	chosen	2688	3.5212	414
+2	fixed	2688	3.6277	395
+2	random	2688	3.5697	428
+2	chosen	2688	3.5258	406

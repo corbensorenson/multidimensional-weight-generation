@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 465" width="100%" role="img" aria-labelledby="t d">
+<title id="t">QMNIST accuracy differences at 377 trained values</title>
+<desc id="d">Mean gain in percentage points and marginal 95% paired t intervals. Each row won ten of ten starts. Scrambled − ordinary +0.5760, 0.493 to 0.659. Cyclic − ordinary +0.7480, 0.559 to 0.937. Aligned − scrambled +0.6554, 0.476 to 0.835. Aligned − cyclic +0.4834, 0.302 to 0.665. Both mismatched models retain rotated filters.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="700" height="465" fill="white"/>
+<text x="8" y="31" font-size="29" fill="#172b39" font-weight="700" text-anchor="start">Accuracy gain at 377 trained values</text>
+<text x="692" y="31" font-size="24" fill="#005c59" font-weight="700" text-anchor="end">QMNIST</text>
+<text x="8" y="63" font-size="22" fill="#405260" font-weight="400" text-anchor="start">8,192 updates   ·   10 paired starts   ·   Percentage points</text>
+<rect x="8" y="78" width="684" height="2" fill="#172b39"/>
+<text x="8" y="108" font-size="21" fill="#405260" font-weight="700" text-anchor="start">First minus second</text>
+<text x="692" y="108" font-size="21" fill="#405260" font-weight="700" text-anchor="end">Mean [95% interval]</text>
+<rect x="6" y="214" width="688" height="94" fill="#eaf3f1"/>
+<rect x="254.2" y="119" width="1.6" height="189" fill="#172b39"/>
+<text x="255" y="108" font-size="21" fill="#405260" font-weight="400" text-anchor="middle">0</text>
+<rect x="301.45" y="119" width="1.6" height="189" fill="#b3bfbe"/>
+<rect x="348.7" y="119" width="1.6" height="189" fill="#b3bfbe"/>
+<text x="349.5" y="108" font-size="21" fill="#405260" font-weight="400" text-anchor="middle">+0.5</text>
+<rect x="395.95" y="119" width="1.6" height="189" fill="#b3bfbe"/>
+<rect x="443.2" y="119" width="1.6" height="189" fill="#b3bfbe"/>
+<text x="444" y="108" font-size="21" fill="#405260" font-weight="400" text-anchor="middle">+1</text>
+<text x="8" y="149" font-size="22" fill="#172b39" font-weight="400" text-anchor="start">Scrambled − ordinary</text>
+<rect x="348.097" y="140" width="31.5333" height="4" fill="#172b39"/>
+<rect x="346.597" y="134" width="3" height="16" fill="#172b39"/>
+<rect x="378.131" y="134" width="3" height="16" fill="#172b39"/>
+<circle cx="363.864" cy="142" r="8" fill="#172b39"/>
+<text x="545" y="149" font-size="22" fill="#172b39" font-weight="700" text-anchor="end">+0.576</text>
+<text x="692" y="149" font-size="22" fill="#172b39" font-weight="400" text-anchor="end">[0.493, 0.659]</text>
+<text x="8" y="196" font-size="22" fill="#172b39" font-weight="400" text-anchor="start">Cyclic − ordinary</text>
+<rect x="360.665" y="187" width="71.4137" height="4" fill="#172b39"/>
+<rect x="359.165" y="181" width="3" height="16" fill="#172b39"/>
+<rect x="430.579" y="181" width="3" height="16" fill="#172b39"/>
+<circle cx="396.372" cy="189" r="8" fill="#172b39"/>
+<text x="545" y="196" font-size="22" fill="#172b39" font-weight="700" text-anchor="end">+0.748</text>
+<text x="692" y="196" font-size="22" fill="#172b39" font-weight="400" text-anchor="end">[0.559, 0.937]</text>
+<text x="8" y="243" font-size="22" fill="#005c59" font-weight="700" text-anchor="start">Aligned − scrambled</text>
+<rect x="344.913" y="234" width="67.9152" height="4" fill="#005c59"/>
+<rect x="343.413" y="228" width="3" height="16" fill="#005c59"/>
+<rect x="411.328" y="228" width="3" height="16" fill="#005c59"/>
+<path d="M378.871 226l10 10 -10 10 -10 -10z" fill="#005c59"/>
+<text x="545" y="243" font-size="22" fill="#005c59" font-weight="700" text-anchor="end">+0.655</text>
+<text x="692" y="243" font-size="22" fill="#005c59" font-weight="400" text-anchor="end">[0.476, 0.835]</text>
+<text x="8" y="290" font-size="22" fill="#005c59" font-weight="700" text-anchor="start">Aligned − cyclic</text>
+<rect x="312.1" y="281" width="68.5244" height="4" fill="#005c59"/>
+<rect x="310.6" y="275" width="3" height="16" fill="#005c59"/>
+<rect x="379.125" y="275" width="3" height="16" fill="#005c59"/>
+<path d="M346.363 273l10 10 -10 10 -10 -10z" fill="#005c59"/>
+<text x="545" y="290" font-size="22" fill="#005c59" font-weight="700" text-anchor="end">+0.483</text>
+<text x="692" y="290" font-size="22" fill="#005c59" font-weight="400" text-anchor="end">[0.302, 0.665]</text>
+<text x="8" y="339" font-size="22" fill="#172b39" font-weight="400" text-anchor="start">10/10 wins in each row. All Holm-adjusted p &lt; 0.001.</text>
+<rect x="8" y="355" width="684" height="1.5" fill="#405260"/>
+<text x="8" y="386" font-size="22" fill="#172b39" font-weight="700" text-anchor="start">Share of the aligned gain over ordinary (+1.2314 points)</text>
+<text x="8" y="421" font-size="24" fill="#172b39" font-weight="700" text-anchor="start">Scrambled  46.8%</text>
+<text x="365" y="421" font-size="24" fill="#172b39" font-weight="700" text-anchor="start">Cyclic  60.7%</text>
+<text x="8" y="453" font-size="22" fill="#405260" font-weight="400" text-anchor="start">Both mismatched models still use rotated filters.</text>
+</g></svg>

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Compile in a temporary directory and run one training command.
+set -eu
+src=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/digit.XXXXXXXX")
+trap 'rm -f "$tmp/train"; rmdir "$tmp"' EXIT
+flags="-std=c++17 -O3 -fno-fast-math -ffp-contract=off"
+# The ordinary control has its own identity-only engine and Apple reference checks.
+if [ "${1-}" = ordinary ]; then
+  shift
+  umask 077
+  if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then
+    echo 'Ordinary 511 requires local Apple silicon macOS and Apple Clang.' >&2
+    exit 2
+  fi
+  if [ "${BACKEND:-accelerate}" != accelerate ]; then
+    echo 'Ordinary 511 requires BACKEND=accelerate or an unset BACKEND.' >&2
+    exit 2
+  fi
+  compiler=${CXX:-clang++}
+  case "$("$compiler" --version)" in
+    "Apple clang version "*) ;;
+    *) echo 'Ordinary 511 requires Apple Clang. Try CXX=clang++.' >&2; exit 2 ;;
+  esac
+  export VECLIB_MAXIMUM_THREADS=1
+  "$compiler" $flags -ftrivial-auto-var-init=zero -Wall -Wextra -Werror \
+    "$src/ordinary/ordinary.cpp" -framework Accelerate -lz -o "$tmp/train"
+  "$tmp/train" "$@"
+  exit 0
+fi
+case "${BACKEND:-portable}" in
+  portable)
+    if [ "$(uname -s)" = Darwin ]; then
+      "${CXX:-c++}" $flags "$src/train.cpp" -lz -o "$tmp/train"
+    else
+      "${CXX:-c++}" $flags "$src/train.cpp" -lcrypto -lz -o "$tmp/train"
+    fi ;;
+  accelerate)
+    "${CXX:-clang++}" $flags -DUSE_ACCELERATE "$src/train.cpp" -framework Accelerate -lz -o "$tmp/train" ;;
+  *) echo 'Choose portable or accelerate.' >&2; exit 2 ;;
+esac
+"$tmp/train" "$@"

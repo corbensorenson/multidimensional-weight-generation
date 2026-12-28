@@ -1,0 +1,20 @@
+name	status	parameters	last_epoch	last_validation_pct	stop_reason	linked_final	queue_model	queue_group	queue_epochs	queue_lr	queue_seed	queue_options
+U001	partial	697	24	97.60	unknown	-	-	-	-	-	-	-
+U002	partial	714	8	94.68	unknown	-	-	-	-	-	-	-
+U003	partial	714	8	95.98	unknown	-	-	-	-	-	-	-
+U004	partial	697	9	10.60	unknown	-	-	-	-	-	-	-
+U005	partial	1934	19	99.14	unknown	-	-	-	-	-	-	-
+U006	partial	1804	19	99.06	unknown	-	-	-	-	-	-	-
+U007	partial	908	19	97.80	unknown	-	-	-	-	-	-	-
+U008	partial	744	19	97.70	unknown	-	-	-	-	-	-	-
+U009	start-only	-	-	-	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --lr 0.02 --epochs 30 --bs 256 --head gap --C 16 --spec 16p*4 --pw hd --r 4
+U010	start-only	-	-	-	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --lr 0.02 --epochs 30 --bs 256 --head gap --C 8 --spec Z32,32p*4 --pw mon1.1.1.1.1 --dwk 4
+U011	extra-start	-	-	-	unknown	R078	gnet	d4	30	0.03	0	--model gnet --alpha 0 --bs 256 --dwk 4 --act lrelu --bank A --seed 0 --epochs 30 --lr 0.03 --grp d4 --gmirror 1 --gspec 3,3,3,3,3
+U012	extra-start	-	-	-	unknown	R079	gnet	d4	30	0.03	0	--model gnet --alpha 0 --bs 256 --dwk 4 --act lrelu --bank A --seed 0 --epochs 30 --lr 0.03 --grp d4 --gmirror 1 --gspec 4,3,3,3,3
+U013	start-only	-	-	-	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --lr 0.02 --epochs 30 --bs 256 --head gap --C 8 --spec Z32,32p*4 --pw mon2.3
+U014	start-only	-	-	-	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --lr 0.02 --bs 256 --head gap --epochs 30 --C 8 --spec Z32,32p*2,P,R*2 --pw mon2.3 --dwk 4 --stempool 0
+U015	start-only	-	-	-	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --lr 0.02 --bs 256 --head gap --epochs 30 --C 8 --spec Z64,64p*4 --pw kmon3.3 --dwk 4
+U016	partial	680	15	97.18	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --bs 256 --head gap --epochs 30 --C 8 --spec Z32,32p*4 --pw mon2.3 --dwk 4 --lr 0.02 --act lrelu
+U017	partial	684	6	95.26	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --bs 256 --head gap --epochs 30 --lr 0.02 --pw mon2.3 --dwk 4 --C 8 --spec Z32,32p*3,P,R*3
+U018	partial	760	3	89.06	unknown	-	net	-	30	0.02	-	--model net --norm inst --itbias 0 --bank A --alpha 0 --bs 256 --head gap --epochs 30 --lr 0.02 --pw mon2.3 --dwk 4 --C 16 --spec Z32,32p*4
+U019	partial	626	26	10.62	unknown	-	net	-	30	0.02	1	--model net --alpha 0 --bs 256 --epochs 30 --bank A --act lrelu --clip 1 --lr 0.02 --itbias 1 --norm inst --head gap --C 6 --spec 6,10,12,10 --dwk 4 --seed 1

@@ -1,0 +1,10 @@
+group	control	loss_unit	targets	pair_unit	pairs	selected_loss	control_loss	gain	loss_wins
+digits	moved_refit	bits_per_image	6000	start	5	0.4502	0.5754	0.12516	5
+clothing	moved_refit	bits_per_image	6000	start	5	0.8594	0.9515	0.09206	5
+digits	residual_variance	bits_per_image	6000	start	5	0.4502	0.5187	0.06848	4
+clothing	residual_variance	bits_per_image	6000	start	5	0.8594	0.8798	0.02042	3
+panel_1	shuffled_refit	bits_per_byte	98304	stream	16	1.7180543045278107	1.7172790252103458	-0.0007752793174649816	7
+panel_2	shuffled_refit	bits_per_byte	49152	stream	16	1.688730437360769	1.690497628285239	0.0017671909244701134	11
+panel_3	shuffled_refit	bits_per_byte	49152	stream	16	2.3452492680623855	2.339242965688318	-0.006006302374067171	3
+panel_4	shuffled_refit	bits_per_byte	49152	stream	16	1.6964468923405702	1.6949584449835635	-0.0014884473570067926	8
+panel_5	shuffled_refit	bits_per_byte	49152	stream	16	2.2931251482346995	2.2896774502481962	-0.0034476979865029483	3

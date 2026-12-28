@@ -1,0 +1,785 @@
+#!/bin/sh
+# Check the published arithmetic from saved counts. No writes or model calls.
+set -eu
+export LC_ALL=C
+unset CDPATH
+[ "$#" -eq 0 ] || { echo "Usage: sh verify" >&2; exit 2; }
+cd "$(dirname "$0")"
+# The checksum binds all timing and count fields.
+(
+    export LC_ALL=C
+    set -- $(cksum < results/chess/rook-cost.tsv)
+    test "$#" -eq 2 && test "$1" = 1114885770 && test "$2" = 3383 || {
+        echo 'Rook cost table differs from the checked rows' >&2
+        exit 1
+    }
+    awk -f results/chess/rook-cost.awk results/chess/rook-cost.tsv
+) || exit 1
+cd results
+# Verify reported arithmetic only.
+(
+    set -- $(cksum < chess/rook-conversions.tsv)
+    test "$*" = "298345184 575" || { echo "Changed Rook conversion rows" >&2; exit 1; }
+    awk -F '\t' '
+    function check(ok){if(!ok){bad=1;exit 1}}
+    FILENAME=="chess/chess.tsv" {
+        if($1==1 || $1==13){
+            check($3=="fr" && $4==4 && $5==7361 && !seen[$1,$2]++)
+            check((($8+0)>0 && ($9+0)>0)==($1==1))
+        }
+        next
+    }
+    FILENAME=="chess/regeneration.tsv" {
+        if(FNR==2){width=$1; shift0=$4; start=$5; final=$7; bytes=$8}
+        next
+    }
+    FNR==1 {
+        split("h3_fr4c_s0 h3_fr4c_s1 h3_fr4c_s2 h1_fr4 h1_fr4_s1 h1_fr4_s2",tag," ")
+        split("34 35 35 34 34 32",shift," ")
+        next
+    }
+    {
+        n++
+        check(NF==16 && $1==tag[n] && $2==(n<=3?1:13) && $3==(n-1)%3 && seen[$2,$3]==1)
+        check($4==64 && $5==4 && $6==(n==6?"SW17":"SQ13") && $7==shift[n])
+        factors=$4*$5*(12+8+8); weights=$4*12*8*8; tail=2*3*$4+4
+        check(factors+3*$4+1==7361 && weights==49152 && $10==16+2*factors+tail && $11==8+2*weights+tail)
+        check($8>0 && $8<=weights && $9==0 && $12=="yes" && $16==(n==1?"yes":"no"))
+        if(n==1)check($4==width && $7==shift0 && $8==start && $9==final && $10==bytes)
+        ok=($13>=-32768 && $14<=32767)
+        check($13<=$14 && $15==(ok?"proved":"open") && ok==(n!=6))
+        bounded+=ok; initial+=$8; unpenalized+=($2==13)
+    }
+    END{
+        if(bad || n!=6 || bounded!=5 || initial!=903 || unpenalized!=3)exit 1
+        print "Chess      Historical summaries: 6 exact integer exports, 3 unpenalized, 5 inventory bounds, 1 search model."
+    }' chess/chess.tsv chess/regeneration.tsv chess/rook-conversions.tsv
+) || { echo "Invalid chess conversion summary" >&2; exit 1; }
+(
+    cd confirmation
+    echo 'MNIST on 10,000 digits per start'
+    awk -f check.awk starts.tsv decisions.tsv
+    echo 'Paired 511 comparison on those same 10,000 digits'
+    # Detect accidental reassignments that preserve both means but change the paired interval.
+    set -- $(cksum < ordinary.tsv)
+    [ "$*" = "3117761317 914" ] || {
+        echo 'verify: ordinary.tsv differs from the published LF table' >&2
+        exit 1
+    }
+    awk -f ordinary.awk starts.tsv ordinary.tsv
+    echo 'QMNIST on 50,000 further digits per start. Fractions count starts within the limit.'
+    awk -f qmnist.awk starts.tsv qmnist.tsv qmnist-summary.tsv
+)
+(
+    cd sharing377
+    # Keep saved inputs and derived files bound even if a mutation preserves a mean.
+    pinned() {
+        file=$1
+        expected=$2
+        set -- $(cksum < "$file")
+        [ "$*" = "$expected" ] || { echo "verify: sharing377/$file differs from the saved LF copy" >&2; exit 1; }
+    }
+    pinned README.md '1855907753 2845'
+    pinned by-start.tsv '167799852 4479'
+    pinned check.awk '427423239 3620'
+    pinned timing.awk '2471383588 394'
+    pinned summary.txt '2061929186 1766'
+    pinned timing.tsv '923747753 255'
+
+    # The t-tail integral can differ in the last printed digits between math libraries.
+    compare() {
+        computed=$(awk -f "$1" by-start.tsv)
+        computed="$computed" awk '
+          function number(s){return s~/^-?[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$/}
+          function abs(x){return x<0 ? -x : x}
+          function fail(){bad=1; print "verify: difference in " FILENAME " row " NR;exit 1}
+          BEGIN{n=split(ENVIRON["computed"],line,"\n")}
+          {
+            if(split(line[NR],field," ")!=NF)fail()
+            for(i=1;i<=NF;i++){
+              if(("x" field[i])==("x" $i))continue
+              if(!number(field[i]) || !number($i) || abs(field[i]-$i)>1e-9*abs($i))fail()
+            }
+          }
+          END{if(bad || NR!=n)exit 1}
+        ' "$2"
+    }
+    compare check.awk summary.txt
+    compare timing.awk timing.tsv
+    echo 'Sharing    All 50 fits, four positive Holm-supported QMNIST contrasts, validation and timing checked.'
+)
+set -- history/all-runs.tsv history/unfinished.tsv history/trajectories.tsv history/instability.tsv digits/mnist.tsv digits/reconstruction.tsv digits/rank.tsv \
+       digits/pairing.tsv digits/schedules.tsv digits/finish.tsv digits/quantization.tsv chess/chess.tsv chess/matches.tsv chess/regeneration.tsv chess/storage.tsv
+for table in "$@" other-tests/text.tsv other-tests/assignment.tsv other-tests/cache.tsv other-tests/selection.tsv other-tests/representations.tsv other-tests/native-v5.tsv other-tests/direct.tsv other-tests/bit-order.tsv chess/chess-alignment.tsv digits/equal-size.tsv; do
+    [ -f "$table" ] && [ -r "$table" ] && [ -s "$table" ] ||
+        { echo "verify: missing, unreadable or empty $table" >&2; exit 1; }
+done
+# One row per physical fit. The 8192-update D4 arm participates in two contrasts.
+awk -F '\t' '
+function require(v,what) {
+  if(!v){print FILENAME ":" FNR ": " what > "/dev/stderr"; invalid=1; exit 1}
+}
+function group(name,n,start,expected,seconds,loss,   i,k) {
+  k=name SUBSEP n
+  for(i=start;i<start+3;i++)require((i SUBSEP k) in h,"missing paired seed")
+  require(t[k]==expected && sprintf("%.2f",c[k]/3)==seconds &&
+          sprintf("%.6f",l[k]/3)==loss,"group means")
+}
+function contrast(a,b,start,gain,   i,x,y) {
+  for(i=start;i<start+3;i++) {
+    x=i SUBSEP "D4" SUBSEP a; y=i SUBSEP "conventional" SUBSEP b
+    require(h[x]>h[y] && bits[x]<bits[y],"paired direction")
+    if(a!=b)require(cpu[y] >= .90*cpu[x] && cpu[y] <= 1.10*cpu[x],"CPU match")
+  }
+  require(sprintf("%.3f",(t["D4",a]-t["conventional",b])/150)==gain,"mean gain")
+}
+FNR==1 {
+ if(FILENAME=="digits/equal-size.tsv")
+    require($0=="seed\tmodel\ttrained\tupdates\tbatch\thits\tvalidation_n\tbits_per_image\ttrain_cpu_s","columns")
+ next
+}
+FILENAME=="digits/equal-size.tsv" {
+  require(NF==9 && $1~/^377[01][123]$/ && $2~/^(D4|conventional)$/ && $3==377 &&
+          $4~/^[0-9]+$/ && $5==64 && $6~/^[0-9]+$/ && $6<=5000 && $7==5000 &&
+          $8~/^0\.[0-9]+$/ && $9~/^[0-9]+\.[0-9]+$/ && $9>0,"fit")
+  k=$1 SUBSEP $2 SUBSEP $4
+  require(!(k in h),"repeated fit")
+  h[k]=$6; bits[k]=$8; cpu[k]=$9
+  t[$2,$4]+=$6; l[$2,$4]+=$8; c[$2,$4]+=$9; n++
+}
+FILENAME=="digits/pairing.tsv" && $1=="A" {
+  k=$2 SUBSEP "D4" SUBSEP $6
+  require(h[k]==$9 && bits[k]==$11 && cpu[k]==$12,"shared aligned arm"); aligned++
+}
+FILENAME=="digits/quantization.tsv" {
+  k=$2 SUBSEP $1 SUBSEP $3
+  require(h[k]==$6 && cpu[k]==$4,"shared full precision arm"); quant++
+}
+END {
+  if(invalid)exit 1
+  require(n==21 && aligned==3 && quant==6,"coverage")
+  group("D4",4096,37701,14772,"42.82","0.083378")
+  group("conventional",4096,37701,14532,"17.56","0.154084")
+  group("D4",8192,37711,14788,"83.07","0.076140")
+  group("conventional",8192,37711,14595,"35.07","0.123771")
+  group("conventional",20032,37711,14613,"87.10","0.125875")
+  group("D4",32768,37711,14816,"363.14","0.065038")
+  group("conventional",76896,37711,14717,"359.62","0.094670")
+  contrast(4096,4096,37701,"1.600"); contrast(8192,8192,37711,"1.287")
+  contrast(8192,20032,37711,"1.167"); contrast(32768,76896,37711,"0.660")
+  print "Equal size 21 fits at 377 trained scalars. Two equal-update and two similar-CPU contrasts."
+}' digits/equal-size.tsv digits/pairing.tsv digits/quantization.tsv
+text_summary=$(awk '
+# Only aggregate losses, one row per paired stream. Positive delta favors factors.
+function require(ok,msg) {
+    if(!ok) {
+        print "other-tests/text.tsv: " msg > "/dev/stderr"
+        failed=1
+        exit 1
+    }
+}
+function close_to(x,y) { return (x-y)^2 < 1e-22 }
+function size(h,e,outer,inner,trained,expanded,   other) {
+    require(4*h*(e+3*h)==inner,"gate shape at width " h)
+    other=trained-outer
+    require(other+inner==expanded,"expanded total at width " h)
+}
+BEGIN {
+    FS="\t"
+    split("report later transfer confirm fresh",panel," ")
+    for(i=1;i<=5;i++) indexOf[panel[i]]=i
+    split("14 15 15 14 14",wideWins," ")
+    split("0 1 2 2 2",mixedWins," ")
+    split("0.014618355 0.017576795 0.022640979 0.021928818 0.020746160",gain," ")
+    # Panel means from the archived reader-corrected score summaries.
+    values[1]="1.716967129604 1.731585484468 1.622631806419 1.819059716759 1.801932383352"
+    values[2]="1.690751960240 1.708328755232 1.605489986293 1.788657108872 1.768443643764"
+    values[3]="2.373451430595 2.396092409620 2.297237684398 2.462201248224 2.443572141577"
+    values[4]="1.684512597433 1.706441415747 1.597876620147 1.797716173582 1.777800069480"
+    values[5]="2.319406818488 2.340152978193 2.227242178797 2.411559425694 2.389668784527"
+    require(32*(32*8+16*8+3*(32*8+16*16))==61440,"Wide factor count")
+    size(128,64,61440,229376,87488,255424)
+    size(64,64,65536,65536,86912,86912)
+    size(128,64,229376,229376,255424,255424)
+    size(96,48,31680,129024,49744,147088)
+    size(52,48,42432,42432,57988,57988)
+}
+{ sub(/\r$/,"") }
+NR==1 {
+    require($0=="panel\tstream\tdomain\ttargets\twide128_bpb\tdense64_bpb\tdense128_bpb\tmixed96_bpb\tdense52_bpb","header")
+    next
+}
+{
+    require(NF==9 && ($1 in indexOf) && $2~/^([0-9]|1[0-5])$/,"panel or stream at line " NR)
+    p=indexOf[$1]
+    require(!seen[p,$2]++,"duplicate " $1 " stream " $2)
+    require($3==($2<8?"code":"prose") && $4~/^[1-9][0-9]*$/ && $4==(p==1?6144:3072),"sample at line " NR)
+    targets[p]+=$4; n+=$4
+    for(c=5;c<=9;c++) {
+        require($c~/^[0-9]+[.][0-9]+$/ && $c>0 && $c<10,"loss at line " NR)
+        sums[p,c]+=$c
+    }
+    wins[p]+=($5<$6); sameWidth[p]+=($7<$5); mixed[p]+=($8<$9)
+    ties+=($5==$6)+($5==$7)+($8==$9)
+}
+END {
+    if(failed) exit 1
+    require(NR==81 && n==294912 && !ties,"stream count, target count or ties")
+    for(i=1;i<=5;i++) {
+        split(values[i],means," ")
+        for(c=5;c<=9;c++) require(close_to(sums[i,c]/16,means[c-4]),panel[i] " mean in column " c)
+        delta[i]=(sums[i,6]-sums[i,5])/16
+        require(sprintf("%.9f",delta[i])+0==gain[i]+0 && wins[i]==wideWins[i],panel[i] " near-count difference")
+        require(sameWidth[i]==16 && mixed[i]==mixedWins[i] && sums[i,8]>sums[i,9],panel[i] " controls")
+        w+=wins[i]; h+=sameWidth[i]; d+=16-mixed[i]
+    }
+    require(w==72 && h==80 && d==73,"win totals")
+    printf "Text       Development wins out of 80. Wide over Dense64 %d, Dense128 over Wide %d, Dense52 over Mixed %d.",w,h,d
+}
+' other-tests/text.tsv) || exit 1
+# Run from results/. Summary arithmetic only. Source losses, pairing,
+# sampling errors and actual packet lengths need separate evidence.
+LC_ALL=C awk -F '\t' '
+function check(ok,why) {
+    if(!ok){ print "verify: other-tests/assignment.tsv line " NR " " why; bad=1; exit 1 }
+}
+function high(a,b){return a>b?a:b}
+function low(a,b){return a<b?a:b}
+# Work in units of the last printed decimal. Allow half a unit per field.
+# Is there one mean and one half-width consistent with BOTH endpoints?
+function bounds(m,s,l,u,d,    a,b,x,y) {
+    a=2.5095870573916694*(s-.5); b=2.5095870573916694*(s+.5)
+    x=high(high(m,d)-.5,high(l+a-.5,u-b-.5))
+    y=low(low(m,d)+.5,low(l+b+.5,u-a+.5))
+    return high(x,(l+u-1)/2)<=low(y,(l+u+1)/2)
+}
+BEGIN {
+    split("allocation allocation allocation wiring wiring temporary temporary",family," ")
+    split("targeted targeted targeted restarts restarts alternate alternate",policy," ")
+    split("matched_random ordinary larger_ordinary equal_probability one_preview direct duplicate",rival," ")
+    split("17 11 14 23 8 3 5",wins," ")
+    split("194496 2303629 1043820 2596049 3238944 -3582830 -2733275",gain," ")
+    base=51840+18*4+56+32; extra=128*14/8
+    header="family policy comparator primary paired_draws fit_updates policy_bytes comparator_bytes gain_bpb se_bpb lower_bpb upper_diagnostic_bpb code_gain_bpb prose_gain_bpb wins ties losses family_pass"
+    gsub(/ /,"\t",header)
+}
+{sub(/\r$/,"")}
+NR==1 {check($0==header,"header"); next}
+{
+    i=NR-1; main=(i==1||i==4||i==6)
+    check(i<=7 && NF==18 && $1==family[i] && $2==policy[i] && $3==rival[i],"contrast order or width")
+    check($4==(main?"yes":"no") && $18=="no","claim")
+    for(j=5;j<=17;j++){
+        if(j<9||j>14) check($j~/^(0|[1-9][0-9]*)$/,"integer field " j)
+        else {
+            check(length($j)==11+($j~/^-/) && $j~/^-?0[.][0-9]+$/,"decimal field " j)
+            t=$j; sub(/[.]/,"",t); z[j]=t+0
+        }
+    }
+    check($5==($1=="wiring"?32:24) && $6==128,"paired starts or fit updates")
+    check($7==base+(i<=3?extra:0) && $8==base+(i==1?extra:i==3?224:0),"export bytes")
+    check($15==wins[i] && $16==(i==5?23:0) && $15+$16+$17==$5,"paired outcomes")
+    check(z[10]>0 && bounds(z[9],z[10],z[11],z[12],(z[13]+z[14])/2),"domains or bounds")
+    check(z[11]<0 && (!main || z[9]<3000000),"lower bound or main threshold")
+    check(z[9]==gain[i],"reported gain")
+}
+END {if(bad) exit 1; check(NR==8,"expected seven contrasts")}
+' other-tests/assignment.tsv >&2 || exit 1
+awk '
+function need(ok,why) {
+    if(!ok){print "other-tests/cache.tsv line " NR ": " why >"/dev/stderr"; bad=1; exit 1}
+}
+BEGIN {
+    FS="\t"
+    split("1195 587 610 5419 2528 2614 1134 667 583 6380 2944 2830 841 487 445 2417 1537 1543",speed," ")
+}
+{ sub(/\r$/,"") }
+NR==1 {
+    need($0=="width\tstreams\tpolicy\tparameters\tparameter_B\tbuffer_B\tderived_B\tstate_B_per_stream\tresident_payload_B\tpass1_s\tpass2_s\tpass3_s\tpass4_s\tpass5_s\tpass6_s\tmedian_s\tbytes_per_s","header")
+    next
+}
+{
+    need(NF==17 && $1~/^(64|128|256)$/ && $2~/^(1|8)$/ && $3~/^(full|blocks|direct)$/,"layout")
+    need(!seen[$1,$2,$3]++,"duplicate")
+    for(i=4;i<=9;i++) need($i~/^(0|[1-9][0-9]*)$/,"byte or scalar count")
+    d=$1
+    outer=6*16*((3*d/8)*(d/8)+16+4)
+    need($4==outer+10*d*d+378*d+266 && $5==4*$4 && $6==384,"model")
+    need($7==($3=="full"?6*3*d*d*4:($3=="blocks"?6*16*8*8*4:0)),"retained projections")
+    need($8==4*(4*96*d+d+16) && $9==$5+$6+$7+$2*$8,"stream state or payload")
+    for(i=10;i<=17;i++) need($i~/^[0-9]+[.][0-9]+$/ && $i>0 && $i<1e7,"measurement")
+    for(i=1;i<=6;i++) t[i]=$(9+i)
+    for(i=1;i<6;i++) for(j=i+1;j<=6;j++) if(t[i]>t[j]){x=t[i]; t[i]=t[j]; t[j]=x}
+    m=(t[3]+t[4])/2
+    rate=96*$2/m
+    need((m-$16)^2<1e-24 && (rate-$17)^2<1e-12,"median or aggregate throughput")
+    k=(d==64?0:(d==128?6:12))+($2==1?0:3)+($3=="full"?1:($3=="blocks"?2:3))
+    need(int(rate+.5)==speed[k],"rounded rate")
+}
+END {
+    if(bad)exit 1
+    need(NR==19,"expected 18 rows")
+}
+' other-tests/cache.tsv || exit 1
+# Independent summary arithmetic for the two classifier readers and learned lists.
+awk -F '\t' '
+function require(ok) { if (!ok) {print "Invalid direct head row " NR > "/dev/stderr"; bad=1;exit 1} }
+NR==1 {require(NF==23 && $1=="task" && $13=="median_cpu_us");next}
+{
+    direct=(NR%2==0)
+    task=(NR<=3 ? "digits" : "fashion")
+    require(NF==23 && $1==task && $2==(direct ? "direct" : "materialized"))
+    require($3==6 && $4==16 && $5==4096 && $6==512 && $7==10*2048)
+    require($8==(direct ? 0 : $7) && $9==(direct ? 574 : 0) && $10==(direct ? 25344 : 0))
+    require($11==(direct ? 0 : 4*($7+10)) && $12==$9+$10+$11)
+    require($16==0 && $17>=0 && $17<0.000002 && $13>0 && $14>0)
+    if (direct) {
+        require($18==$7 && $20<=$21 && $21<=$22 && $22<=28 && $23>=0 && $23<2e-8)
+        require($21==(task=="digits"?16.625:15.796875))
+        dur=$13
+    } else {
+        require(sprintf("%.2f",$13/dur)==(task=="digits"?"6.87":"6.35"))
+        printf "Head       %s, %.2f vs %.2f CPU microseconds per call.\n",task,dur,$13
+    }
+}
+END{if (bad) exit 1;require(NR==5)}
+' other-tests/direct.tsv
+awk -F '\t' '
+function check(ok){if(!ok){bad=1;print "Invalid list summary at " NR > "/dev/stderr";exit 1}}
+NR==1{check(NF==12 && $1=="profile");next}
+{
+    j=(NR==2)
+    check(NF==12 && $1==(j?"joint16":"peak16") && $2==(j?36064:36120))
+    check($3==(j?14798:17900)+495+6957 && $7<=$8 && $8==(j?40:48))
+    check($5==(j?0.015110:0.033638) && $6==(j?0.022157:0.048370))
+    check($9==(j?-0.011528:0.002079) && $10==(j?0:3) && $11==(j?-0.002412:0.011196) && $12==(j?0:5))
+}
+END{if(bad)exit 1;check(NR==3)}
+' other-tests/native-v5.tsv
+# Each row is a distinct refit. Round four-decimal observations to integer units.
+awk -F '\t' '
+function bad(){ failed=1; exit 1 }
+NR==1 { if ($0!="seed\tgrouping\tfactor_values\tbits_per_byte\tfit_and_eval_elapsed_s") bad();next }
+{
+ k=NR-2; j=k%3; group=(j==0?"fixed":j==1?"random":"chosen")
+ if(NF!=5 || $1 !~ /^[012]$/ || $1!=int(k/3) || $2!=group || $3!="2688" ||
+    $4 !~ /^[0-9][.][0-9][0-9][0-9][0-9]$/ || $5 !~ /^[1-9][0-9]*$/)bad()
+ loss[j]=int($4*10000+.5); totals[j]+=loss[j]; seconds[j]+=$5
+ if(j==2) {
+  fixedWins+=(loss[2]<loss[0]); randomWins+=(loss[2]<loss[1]); shuffleWins+=(loss[1]<loss[0])
+  if(loss[0]-loss[2]!=(k==2?1506:k==5?1056:1019) || loss[1]-loss[2]!=(k==2?257:k==5?-16:439))bad()
+ }
+}
+END{
+ if(failed||NR!=10||totals[0]!=108919||totals[1]!=106018||totals[2]!=105338||
+    seconds[0]!=1190||seconds[1]!=1304||seconds[2]!=1221||
+    fixedWins!=3||randomWins!=2||shuffleWins!=3)exit 1
+ printf "Bit order  Selected saved %.6f vs fixed and %.6f vs random, in bits per byte.\n",(totals[0]-totals[2])/30000,(totals[1]-totals[2])/30000
+}' other-tests/bit-order.tsv || { echo "Invalid bit-order comparison" >&2; exit 1; }
+awk -f chess/chess-alignment.awk chess/chess-alignment.tsv >/dev/null
+echo "Chess      Nine paired-layout summaries verified at 24,673 parameters."
+awk -f other-tests/selection.awk other-tests/selection.tsv
+awk -f other-tests/read.awk other-tests/representations.tsv
+exec awk -v text_summary="$text_summary" '
+function check(ok, why) {
+    if (ok) return
+    if (!summary) why=FILENAME ":" FNR ": " why
+    print "verify: " why > "/dev/stderr"
+    failed=1
+    exit 1
+}
+function schema(file,n,head) {
+    rows[file]=n
+    header[file]=head
+}
+function uint(x) {return x ~ /^(0|[1-9][0-9]*)$/ && x+0<1e9}
+function positive(x) {return x ~ /^[0-9]+([.][0-9]+)?([eE][-+]?[0-9]+)?$/ && x+0>0 && x+0<1e10}
+function ints(cols,   i,a,n) {
+    n=split(cols,a," ")
+    for(i=1;i<=n;i++) check(uint($(a[i])), "expected integer in column " a[i])
+}
+function unique(key) {check(!seen[FILENAME,key]++,"duplicate " key)}
+function pct(x,n,  h) {
+    h=int(x*n/100+.5)
+    check(x ~ /^[0-9]+[.][0-9][0-9]$/ && h<=n && sprintf("%.2f",h*100/n)==x,"invalid percent " x)
+    return h
+}
+function near(x,y,t) {return x>=y-t && x<=y+t}
+function elo(p) {return 400*log(p/(1-p))/log(10)}
+function rel(h,g) {return 4*((h>=4)!=(g>=4))+((h>=4?h-g:g-h)+8)%4}
+
+# Trained, expanded and reconstructed counts follow from the same widths.
+function model(width,g,trained,expanded,stored,    a,i,n,mix,stem,out) {
+    check(split(width,a,"-")==5,"widths")
+    for(i=1;i<=5;i++){
+        check(uint(a[i]) && a[i]>0,"base channel")
+        n+=a[i]
+        if(i>1) mix+=g*a[i-1]*a[i]
+    }
+    stem=9*a[1]; out=10*(g*a[5]+1)
+    check(stem+36+4*n+mix+n+out==trained,"trained parameter count")
+    if(expanded) check(g*(stem+9*n+mix+n)+out==expanded,"expanded slots")
+    if(stored) check(stem+4*(9-4)+3*n+mix+9*(g*a[5]+1)==stored,"stored values")
+}
+function untied_count(width,trained,    a,i,n) {
+    n=split(width,a,"-")
+    if(trained==697){
+        check(width=="6-5-9-10-8","697 widths")
+        n=10*a[1]+10*(a[5]+1)
+        for(i=1;i<5;i++) n+=9*a[i]+(a[i]+1)*a[i+1]
+        check(n==697 && n-30-38-9==620,"697 design")
+    } else {
+        check(width=="8-5-8-10-10-10","untied widths")
+        n=10*a[1]+36+10
+        for(i=1;i<6;i++) n+=4*a[i]+(a[i]+1)*a[i+1]
+        check(n==693,"untied design")
+    }
+}
+BEGIN {
+    FS="\t"
+    schema("history/all-runs.tsv",157,"name parameters sharing epochs peak_lr seed validation_pct test_pct stage model widths bank bank_rows batch alpha activation dw_basis harmonics head_rank mirror log last_val_pct epoch_tests starts C L spec pw blk norm slope head pool amp clip ls wd drop ema bnfix full gspec elastic rot shift scale resid r itbias hbias naff dwnorm stem_k stem_s stemk stempool pwmin affine share stages K film cvec cvr pad chans esigma T device threads cmd")
+    schema("history/unfinished.tsv",19,"name status parameters last_epoch last_validation_pct stop_reason linked_final queue_model queue_group queue_epochs queue_lr queue_seed queue_options")
+    schema("history/trajectories.tsv",270,"name epoch last_batch_loss validation_pct epoch_test_pct")
+    schema("history/instability.tsv",2,"parameters epochs peak seed validation_hits validation_n test_hits test_n event")
+    schema("digits/mnist.tsv",34,"family trained widths epochs seed validation_hits validation_n test_hits test_n")
+    schema("digits/reconstruction.tsv",3,"seed images original_correct reconstructed_correct changed top_ties max_abs_centered max_abs_probability min_top_margin max_abs_raw_logit")
+    schema("digits/rank.tsv",60,"model columns images scale svd6 svd8 svd10 svd12 svd14 qr6 qr8 qr10 qr12 qr14 target_ratio next_ratio cond10")
+    schema("digits/pairing.tsv",9,"rule seed origin split trained steps batch presentations hits n bits_per_image train_cpu_s prediction_cpu_us_per_image comparison")
+    schema("digits/schedules.tsv",7,"option epochs peak correct errors accuracy mean_nats job_cpu_s")
+    schema("digits/finish.tsv",3,"predictor correct accuracy mean_nats extra_errors updates batch train_cpu_s")
+    schema("digits/quantization.tsv",6,"model seed updates train_cpu_s validation_n full_hits block_hits block_bytes")
+    schema("chess/chess.tsv",17,"group seed geometry terms parameters train val wcap wpen mse")
+    schema("chess/matches.tsv",2,"comparison W D L elo low high")
+    schema("chess/regeneration.tsv",1,"units single_shift single_wrong balanced_shift initial_wrong passes final_wrong bytes compatible")
+    schema("chess/storage.tsv",5,"reader retained_B normal_B depth6_B moves2 units2_per_move moves6 units6_per_move cpu6_s peak6_B")
+    model("3-2-2-3-3",8,578,3106,511)
+    model("3-2-2-2-2",8,432,2418,377)
+    check(511*4==2044 && 377+12*4+24+4==453,"stored bytes")
+}
+{
+    sub(/\r$/,"")
+    if(FNR==1){
+        fields=split(header[FILENAME],col," ")
+        check(NF==fields,"header width")
+        for(i=1;i<=NF;i++) check($i==col[i],"header column " i)
+        next
+    }
+    check(NF==fields,"column count")
+    count[FILENAME]++
+}
+
+# Chart. "none" includes identity-only sharing. The timing probe and teacher stay in.
+FILENAME=="history/all-runs.tsv" {
+    unique($1)
+    ints("2 4 6 24")
+    check($1~/^R[0-9][0-9][0-9]$/ && $1==sprintf("R%03d",substr($1,2)) && substr($1,2)+0>=1 && substr($1,2)+0<=157,"run ID")
+    check($2>0 && $4>0 && positive($5) && $3~/^(none|c2|c4|c8|c16|d4|d8|f2)$/,"chart settings")
+    check($9==($1=="R119"?"timing":($1=="R123"?"teacher":"search")),"role")
+    v=pct($7,5000); t=pct($8,10000)
+    z=($2>700?2:($3!="none"))
+    panels[$2<660?1:($2<=700?2:3)]++
+    runs[z]++; sumT[z]+=t; sumV[z]+=v; sizes[z]+=$2; duration[z]+=$4
+    group[$3]++; equal+=points[$2,t]++
+    if(z!=2){
+        longRuns[z]+=($4>=60)
+        hits98[z]+=(t>=9800)
+        if(t>best[z]) best[z]=t
+        if(t>=9900){wins[z]++; byRule[$3]++; longWins[z]+=($4>=60)}
+    }
+    if($1=="R039") check($3=="none","identity group")
+    if($1=="R047") check($2==432 && $3=="d4" && $4==30 && t==9868,"smaller single run")
+    if($1=="R123") check($2==278890,"teacher size")
+    launch[$1]=$24
+    # Match each comparison row to a chart observation with the same recipe.
+    if($12=="A" && $13==495000 && $14==256 && $15==0 && $16=="lrelu"){
+        w=$11
+        if($3=="none") {
+            if($11~/^Z/){
+                split($11,gen,",")
+                if($11==gen[1] "," substr(gen[1],2) "p*4") w=$25 "-" substr(gen[1],2) "x4"
+            } else w=$25 "-" w
+        }
+        gsub(/,/,"-",w)
+        marks[$2,$3,$4,$6,v,t,w,$5+0,$17]++
+    }
+    if($1=="R009" || $1=="R073"){
+        ep=($1=="R009"?240:30)
+        check($2==578 && $3=="d4" && $4==ep && $5==(ep==240?.03:.05) && $6==0,"unstable recipe")
+        lastV[ep]=v; lastT[ep]=t
+    }
+}
+FILENAME=="history/unfinished.tsv" {
+    unique($1)
+    check($1==sprintf("U%03d",substr($1,2)) && substr($1,2)+0>=1 && substr($1,2)+0<=19 && $6=="unknown","unresolved attempt")
+    check($2~/^(partial|start-only|extra-start)$/,"status")
+    status[$2]++
+    if($2=="partial"){
+        ints("3 4"); pct($5,5000)
+        if($3<=700){small++; ordinary+=($8=="net"); missing+=($8=="-")}
+    } else check($3=="-" && $4=="-" && $5=="-","inferred result")
+    if($2=="extra-start") check(launch[$7]==2 && !extra[$7]++,"repeat start")
+    else check($7=="-","unexpected linked result")
+}
+FILENAME=="history/trajectories.tsv" {
+    ints("2")
+    check(($1=="R009" || $1=="R073") && $2==++epoch[$1],"epoch sequence")
+    v=pct($4,5000); t=pct($5,10000)
+    histV[$1]+=v; histT[$1]+=t
+    if($1=="R073" && $2>=6) check($3=="nan" && v==489 && t==980,"nonfinite tail")
+    else check(positive($3) || $3~/^0[.]0+$/,"batch loss")
+    if($1=="R009" && ($2==80 || $2==81)) check(v==($2==80?4954:530),"validation collapse")
+    if($1=="R073" && $2==5) check(t==9858,"pre-collapse accuracy")
+    if($2==($1=="R009"?240:30)) check(v==lastV[$2] && t==lastT[$2],"last epoch")
+}
+FILENAME=="history/instability.tsv" {
+    unique($2); ints("1 2 4 5 6 7 8")
+    check($1==578 && $4==0 && $6==5000 && $8==10000 && $5==lastV[$2] && $7==lastT[$2],"failure totals")
+    check(($2==240 && $3==.03 && $5==4940 && $7==9871 && $9=="validation fell to 10.60% at epoch 81") ||
+          ($2==30 && $3==.05 && $5==489 && $7==980 && $9=="nonfinite loss from epoch 6 to 30"),"578 failure")
+}
+
+# Historical comparison. Keep durations, seeds and the two denominators separate.
+FILENAME=="digits/mnist.tsv" {
+    ints("2 4 5 6 7 8 9")
+    k=$2 "/" $4
+    unique(k "/" $5)
+    check($7==5000 && $9==10000 && $5<3 && $1~/^(D4|C4|generated|untied|retrained)$/,"sample or family")
+    rule=($1=="D4" || $1=="C4"?tolower($1):"none")
+    rate=($1=="generated"?.02:.03)
+    basis=($1=="retrained"?0:4)
+    check(marks[$2,rule,$4,$5,$6,$8,$3,rate,basis]>0,"no matching chart result")
+    if($1=="retrained" || $1=="untied") untied_count($3,$2)
+    if(rule!="none") model($3,rule=="d4"?8:4,$2)
+    else check($1==($2==697?"retrained":($2==693?"untied":"generated")),"comparison family")
+    if(rep[k]++) check(width[k]==$3,"changed widths")
+    width[k]=$3; vh[k]+=$6; th[k]+=$8; seed[k,$5]=$8
+}
+FILENAME=="digits/reconstruction.tsv" {
+    ints("1 2 3 4 5 6"); unique($1)
+    check($1<=2 && $2==10000 && $3==seed["578/120",$1] && $4==$3 && !$5 && !$6,"paired decisions or ties")
+    check(positive($7) && $7<.00001786 && positive($8) && $8<.000002577 && positive($9) && positive($10),"residuals")
+    decisions+=$2
+}
+FILENAME=="digits/rank.tsv" {
+    ints("2 3 5 6 7 8 9 10 11 12 13 14")
+    unique($1 "/" $2 "/" $3 "/" $4)
+    check($1~/^(D[012]|G7500[12])$/ && $3~/^(110|256|512)$/ && $4~/^(raw|unit)$/,"rank sample")
+    r=($1~/^D/?511:620)
+    check(($2==r || $2==r+(r==511?67:77)) && $7==r && $12==r,"local rank at 1e-10")
+    for(i=5;i<=14;i++) check($i<=$2 && (i==5 || i==10 || $i>=$(i-1)),"rank sweep")
+    check(positive($15) && positive($17) && $15>1e-10 && near($15*$17,1,.001),"conditioning")
+    if($2==r) check($16=="--","full column rank")
+    else {
+        check(positive($16) && $16<1e-10,"null space")
+        if($4=="raw") {
+            check($5==r && $9==r && $10==r && $14==r,"raw rank sensitivity")
+            if($3==512) ratios[$1]=sprintf("%.2e %.2e",$15,$16)
+        }
+    }
+    if($2==620 && $3==512 && $4=="raw") check($6==617,"reduced control sensitivity")
+}
+FILENAME=="digits/pairing.tsv" {
+    ints("2 5 6 7 8 9 10")
+    unique($1 "/" $2)
+    check($1~/^[AZP]$/ && $2>=37711 && $2<=37713 && $3==($1=="A"?"reused":"control"),"pair identity")
+    check($4=="development" && $5==377 && $6==8192 && $7==64 && $8==$6*$7 && $10==5000 && $14=="equal_updates","exposure")
+    check($9<=$10 && positive($11) && positive($12) && positive($13),"pair metric")
+    hits[$1,$2]=$9; bits[$1,$2]=$11
+    total[$1]+=$9; loss[$1]+=$11; cpu[$1]+=$12; prediction[$1]+=$13
+}
+FILENAME=="digits/schedules.tsv" {
+    ints("1 2 4 5"); unique($1)
+    rate=($1==0?30:10+5*(($1-1)%3))
+    check($1<=6 && $2==($1<4?120:240) && positive($3) && near(1000*$3,rate,1e-9),"schedule")
+    check($4+$5==5000 && $6==sprintf("%.2f%%",$4/50) && positive($7) && positive($8),"schedule metric")
+    shits[$1]=$4; nats[$1]=$7; jobs[$1]=$8
+    ties+=($4==4953); updates+=214*$2; cost+=$8
+}
+FILENAME=="digits/finish.tsv" {
+    ints("2 5 6"); unique($1)
+    check($1~/^(original_average|gradient|generalized_gauss_newton)$/ && $3==sprintf("%.2f%%",$2/50),"continuation")
+    check($2+$5==shits[0] && positive($4),"extra errors")
+    if($1=="original_average") check(!$5 && !$6 && $7=="-" && $8=="-" && near($4,nats[0],5e-10),"parent")
+    else {
+        check($6==8 && $7==256 && positive($8) && $4>nats[0],"continuation budget")
+        check($1=="gradient"?($5==2 && near($4,.034368,5e-7)):($5==7 && near($4,.036624,5e-7)),"follow-up loss")
+    }
+}
+FILENAME=="digits/quantization.tsv" {
+    ints("2 3 5 6 7 8"); unique($1 "/" $2)
+    check($1~/^(D4|conventional)$/ && $2>=37711 && $2<=37713,"quantization pair")
+    check($3==($1=="D4"?32768:76896) && positive($4) && $5==5000 && $6<=$5 && $7<=$5 && $8==453,"quantization budget")
+    qtime[$1,$2]=$4
+    full[$1,$2]=$6; block[$1,$2]=$7; qcpu[$1]+=$4; fsum[$1]+=$6; qsum[$1]+=$7
+}
+
+# Chess. The penalty and term count distinguish groups with the same layout.
+FILENAME=="chess/chess.tsv" {
+    ints("1 2 4 5 6 7"); unique($1 "/" $2)
+    is_dense=($1==9 || $1==32)
+    check($1~/^(1|2|7|9|13|14|32)$/ && $2<(is_dense?1:3),"group and seed")
+    check($3==(is_dense?"dense":($1==7?"square":"fr")) && $4==(is_dense?0:($1==2||$1==14?8:4)),"geometry")
+    dim=($3=="dense"?12*64:$4*(12+($3=="square"?64:8+8)))
+    stored_rows=($1==32 ? 32 : 64)
+    check($5==stored_rows*(dim+3)+1 && $6==2465850 && $7==129281,"parameter or position count")
+    if($1==1 || $1==14) check($8==4 && $9==.001,"active export penalty")
+    else check(($8=="NA" && $9=="NA") || ($8=="0.0" && $9==.001),"unexpected penalty")
+    if($1==14) check($10=="NaN","all three penalized eight-term fits diverged")
+    else {check(positive($10),"validation MSE"); mse[$1]+=int($10*1e6+.5);check(near($10*1e6,int($10*1e6+.5),1e-6),"MSE precision")}
+}
+FILENAME=="chess/matches.tsv" {
+    ints("2 3 4"); unique($1)
+    if($1=="piece-file-rank vs piece-square") check($2==346 && $3==305 && $4==249,"900 games")
+    else check($1=="final vs hand-written" && $2==567 && $3==24 && $4==9,"600 games")
+    n=$2+$3+$4; p=($2+$3/2)/n
+    h=1.96*sqrt($2*(1-p)^2+$3*(.5-p)^2+$4*p^2)/n
+    check($5==sprintf("%.1f",elo(p)) && $6==sprintf("%.1f",elo(p-h)) && $7==sprintf("%.1f",elo(p+h)),"Elo interval")
+}
+FILENAME=="chess/regeneration.tsv" {
+    ints("1 2 3 4 5 6 7 8 9")
+    check($1==64 && $2==30 && $3==293 && $4==34 && $5==146 && $6==1 && $7==0 && $9==200,"integer reconstruction")
+    # The two formats have different overheads.
+    compact=2*64*4*(12+8+8)+388+16
+    packed=2*64*768+396
+    check($8==compact,"integer storage")
+}
+FILENAME=="chess/storage.tsv" {
+    unique($1); ints("2 3 4 5")
+    check($1~/^(sumstored|sparse|q0|q48|q80)$/ && $5==140 && positive($6),"two-game cost")
+    if($1=="q0") check($7=="NA" && $8=="NA" && $9=="NA" && $10=="NA","missing six-game measurement")
+    else check($7==541 && positive($8) && positive($9) && positive($10),"six-game cost")
+    bytes[$1]=$2; work[$1]=$6; six[$1]=$8; seconds[$1]=$9; peak[$1]=$10
+    builds[$1]=sprintf("%d %d %.3f %s",$3,$4,$6/1e6,($1=="q0"?"NA":sprintf("%.3f",$8/1e6)))
+}
+
+function cohort(k,params,epochs,v,t) {
+    check(sizes[k]==params && duration[k]==epochs && sumV[k]==v && sumT[k]==t,"chart group totals " k)
+}
+function compare(k,val,t0,t1,t2) {
+    check(vh[k]==val && th[k]==t0+t1+t2 && seed[k,0]==t0,"comparison totals " k)
+    if(t1) check(rep[k]==3 && seed[k,1]==t1 && seed[k,2]==t2,"test seeds " k)
+    else check(rep[k]==1,"single start " k)
+}
+function paired(k,h,b,t,p) {
+    check(total[k]==h && near(loss[k],b,1e-11),"validation hits or mean loss " k)
+    check(near(cpu[k],t,1e-6) && near(prediction[k],p,1e-6),"training or prediction CPU " k)
+}
+function export_row(k,i,seconds_used,f,q) {
+    check(qtime[k,i]==seconds_used && full[k,i]==f && block[k,i]==q,"export " k " seed " i)
+}
+function reader(k,n,s) {check(bytes[k]==n && builds[k]==s,"retained bytes, module sizes or work " k)}
+END {
+    if(failed) exit 1
+    summary=1
+    for(file in rows) check(count[file]==rows[file],file " requires " rows[file] " rows")
+    check(panels[1]==65 && panels[2]==74 && panels[3]==18 && equal==9,"chart panels and coincident pairs")
+    check(runs[1]==55 && wins[1]==15 && runs[0]==84 && !wins[0],"99% at up to 700 parameters")
+    check(hits98[1]==47 && hits98[0]==46 && best[1]==9918 && best[0]==9883,"98% and maxima at up to 700")
+    check(longRuns[1]==25 && longWins[1]==11 && longRuns[0]==45 && !longWins[0],"60+ epoch subset")
+    check(group["d4"]==33 && group["c4"]==11 && byRule["d4"]==11 && byRule["c4"]==4,"D4 and C4 scope")
+    cohort(0,54407,4042,403016,804297)
+    cohort(1,31058,3120,266869,533225)
+    cohort(2,303433,540,88237,176009)
+    check(status["partial"]==12 && status["start-only"]==5 && status["extra-start"]==2,"incomplete categories")
+    check(small==5 && ordinary==3 && missing==2,"partial runs through 700")
+    check(epoch["R009"]==240 && histV["R009"]==1133103 && histT["R009"]==2261313,"240-epoch trajectory")
+    check(epoch["R073"]==30 && histV["R073"]==36446 && histT["R073"]==72725,"30-epoch trajectory")
+
+    # Validation totals and test hits in seed order, with single starts kept separate.
+    compare("697/60",14761,9822,9857,9825)
+    compare("693/60",14823,9879,9858,9876)
+    compare("689/60",14860,9912,9918,9909)
+    compare("676/60",14868,9900,9907,9907)
+    compare("578/60",14868,9903,9883,9900)
+    compare("578/120",14863,9918,9902,9907)
+    compare("533/120",14845,9886,9888,9884)
+    compare("499/120",14848,9890,9879,9873)
+    compare("499/60",14836,9884,9862,9890)
+    compare("561/60",14837,9876,9879,9881)
+    compare("382/30",4698,9306)
+    compare("470/30",4777,9474)
+    compare("584/30",4844,9679)
+    compare("680/30",4892,9761)
+    lo98=lo99=1e6
+    for(k in rep) if(rep[k]==3){
+        split(k,part,"/"); n=part[1]+0
+        if(th[k]>=29400 && n<lo98) lo98=n
+        if(th[k]>=29700 && n<lo99) lo99=n
+    }
+    check(lo98==499 && lo99==578 && decisions==30000,"three-start thresholds and reconstruction sample")
+    check(ratios["D0"]=="2.94e-04 4.29e-16" && ratios["D1"]=="3.94e-04 3.89e-16" &&
+          ratios["D2"]=="3.38e-04 4.33e-16","trained rank ratios")
+    check(ratios["G75001"]=="6.03e-06 4.88e-16" && ratios["G75002"]=="9.51e-06 4.57e-16","generated rank ratios")
+
+    # Relative orientation lookup and number of exact matches per control.
+    split("0 3 1 6 2 7 5 4",pi," ")
+    for(i=0;i<8;i++) inv[pi[i+1]]=i
+    for(i=0;i<8;i++) for(j=0;j<8;j++){
+        cyclic+=(rel(i,j)==(j-i+8)%8)
+        scrambled+=(rel(i,j)==inv[rel(pi[i+1],pi[j+1])])
+    }
+    check(cyclic==32 && scrambled==28,"aligned cells")
+    paired("A",14788,.228418781150,249.219304,204.6148)
+    paired("Z",14742,.266314130312,290.166411,192.4758)
+    paired("P",14723,.286621706713,292.429584,187.4388)
+    split("4939 4923 4926",aligned," ")
+    split("24 12 10",dz," "); split("33 21 11",dp," ")
+    for(i=1;i<=3;i++){
+        j=i+37710
+        check(hits["A",j]==aligned[i] && hits["A",j]-hits["Z",j]==dz[i] && hits["A",j]-hits["P",j]==dp[i],"paired hits " j)
+        check(bits["A",j]<bits["Z",j] && bits["A",j]<bits["P",j],"paired loss " j)
+        check(full["D4",j]>full["conventional",j] && block["D4",j]>block["conventional",j],"paired export " j)
+    }
+    export_row("D4",37711,363.793662,4931,4929)
+    export_row("D4",37712,363.303504,4939,4940)
+    export_row("D4",37713,362.325524,4946,4942)
+    export_row("conventional",37711,360.436233,4895,4894)
+    export_row("conventional",37712,357.630763,4905,4904)
+    export_row("conventional",37713,360.796104,4917,4916)
+    check(fsum["D4"]==14816 && fsum["conventional"]==14717 && qsum["D4"]==14811 && qsum["conventional"]==14714,"quantized errors")
+    check(near(qcpu["D4"],1089.422690,1e-6) && near(qcpu["conventional"],1078.863100,1e-6),"quantization CPU")
+
+    # Tie order follows correct count, then smaller loss. No further tie survives.
+    # Compare displayed values as numbers, allowing text and file layout changes.
+    split("1000.18 1197.81 1197.84 1161.68 2395.53 2290.87 2347.50",jobTime," ")
+    split(".032908090 .032367592 .040613747 .032718419 .035200977 .035629203 .035041722",jobLoss," ")
+    for(i=0;i<7;i++) check(jobs[i]==jobTime[i+1]+0 && nats[i]==jobLoss[i+1]+0,"schedule loss or CPU " i)
+    split("0 1 3 4 5 6 2",order," ")
+    for(i=2;i<=7;i++){
+        a=order[i-1]; b=order[i]
+        check(shits[a]>shits[b] || (shits[a]==shits[b] && nats[a]<nats[b]),"schedule ranking")
+        if(b!=1) check(nats[b]>nats[1],"lowest validation loss")
+    }
+    check(nats[0]>nats[1] && ties==4 && shits[0]==4962 && shits[2]==4948 && shits[6]==4952,"schedule ties")
+    check(updates==256800 && updates*256==65740800 && near(cost,11591.41,1e-6),"schedule totals")
+
+    check(mse[1]==22958 && mse[2]==22848 && mse[7]==23334 && mse[9]==8376 && mse[32]==8051 && mse[13]==22896,"chess MSE means")
+    reader("sumstored",packed,"250169 245796 87.285 80.151")
+    reader("sparse",56980,"218324 213951 125.203 113.532")
+    reader("q0",compact,"184954 180581 405.454 NA")
+    reader("q48",41004,"148774 144401 99.267 99.209")
+    reader("q80",57484,"148783 144410 87.627 82.825")
+    check(near(work["q0"]/work["sumstored"],4.65,.005) && near(six["q80"]/six["sumstored"],1.0334,.00005),"charged work ratios")
+    check(near(seconds["q80"]/seconds["sumstored"],1.1227,.00005) && peak["sumstored"]==2400256 && peak["q80"]==2416640,"cache CPU or peak")
+
+    print "Figure 1   157 finals, 9 tied pairs. At most 700 trained: 15/55 vs 0/84 reached 99%."
+    print "History    12 partial, 5 start-only, 2 repeat starts. Both unstable 578 runs included."
+    for(j=1;j<=4;j++){
+        k=(j<=2?"578/":"499/") (j%2?"60":"120")
+        printf "Size/epochs %-8s  %d/30000 test hits  %.2f%%\n",k,th[k],th[k]/300
+    }
+    print "Counts     578 trained, 511 stored, 0 changes or top ties in 30000 comparisons."
+    print "Rank       511 on three trained examples, 620 only on generated controls."
+    printf "Pairing    +%d and +%d hits. Control training CPU +%.1f%% and +%.1f%%.\n",total["A"]-total["Z"],total["A"]-total["P"],100*(cpu["Z"]/cpu["A"]-1),100*(cpu["P"]/cpu["A"]-1)
+    printf "Schedules  %d tied at 4953. Seven jobs used %.2f CPU seconds. Both continuations lost.\n",ties,cost
+    printf "Export     453 bytes. Validation errors %d vs %d.\n",15000-qsum["D4"],15000-qsum["conventional"]
+    printf "Chess      Four terms without penalty (7361), MSE %.6f, %.1f%% below dense 32 and %.1f%% below piece x square (%.2fx values).\n",mse[13]/3e6,100*(1-mse[13]/(3*mse[32])),100*(1-mse[13]/mse[7]),19649/7361
+    printf "Chess      Separate penalized series (7361), MSE %.2f%% below dense 32 (24673) and %.2f%% below dense 64 (49345). Each dense score is a single start.\n",100*(1-mse[1]/(3*mse[32])),100*(1-mse[1]/(3*mse[9]))
+    printf "Export     %d to %d bytes, %.2fx uncached work.\n",packed,compact,work["q0"]/work["sumstored"]
+    print text_summary
+    print "Assignment Seven paired summaries. All three main gains below 0.003 bits per byte."
+    print "Cache      18 median rates from six passes each. Tensor bytes include per-stream state."
+    print "PASS       Saved counts, comparisons and costs agree. No predictions or training."
+}
+' "$@"
+

@@ -1,0 +1,63 @@
+#!/bin/sh
+# Companion to sh verify. Only the chess conversion reads a fitted packet.
+set -eu
+[ "$#" -eq 0 ] || { echo 'Usage: sh check-examples' >&2; exit 2; }
+umask 077
+unset CDPATH
+export LC_ALL=C BACKEND=portable
+root=$(cd -P "$(dirname "$0")" && pwd)
+base=${TMPDIR:-/tmp}
+case $base in /*) ;; *) base=$PWD/$base ;; esac
+work=$(mktemp -d "$base/check-examples.XXXXXXXX")
+trap 'cd / && rm -rf "$work"' 0
+trap 'exit 1' HUP INT TERM
+export TMPDIR="$work"
+cd "$work"
+
+build() {
+    "${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off "$1" -o "$2"
+}
+expect() {
+    grep -Fxq "$2" "$1" || { echo "Unexpected $1 output. Expected $2" >&2; exit 1; }
+}
+
+for name in hypercube signed contraction; do
+    echo "Checking $name"
+    build "$root/examples/$name.cpp" "$name"
+    "./$name" >"$name.out"
+done
+expect hypercube.out 'All three agree. Final half squared loss = 0'
+expect signed.out 'Unsigned dot u = 189'
+grep -q '^Signed dot u = .* = -11$' signed.out
+expect signed.out '8x8: 44 unsigned, 64 signed'
+expect signed.out '28x28: 96 unsigned, 192 signed'
+expect contraction.out 'Both return Y (6) and factor gradients (24). All checks passed.'
+
+echo 'Checking alignment summaries'
+a=$root/results/alignment
+build "$a/check.cpp" check
+./check "$root/results/digits/pairing.tsv" "$a/paired.tsv" "$a/overlap.tsv" >alignment.out
+expect alignment.out 'Arithmetic agrees. This check cannot recover image pairings or bootstrap endpoints.'
+cat alignment.out
+
+echo 'Checking digit layouts, training help and evaluator refusal'
+sh "$root/digits/count" >shapes
+awk '/^D4 / { $1=$1; print }' shapes >layouts
+expect layouts 'D4 direct 377 377 ? 377 1508 2418 377'
+expect layouts 'D4 direct 511 511 ? 511 2044 3106 511'
+expect layouts 'D4 original 578 578 578 578 2312 3106 511*'
+expect layouts 'D4 rebuilt 511 578 578 511 2044 3106 511*'
+expect layouts 'D4 original 499 499 499 499 1996 3034 440*'
+expect shapes 'No file read. Use --formulas for the arithmetic or --help to inspect a file.'
+sh "$root/digits/train" --help >help
+expect help 'train --model 511|377 --seed N --images FILE.gz --labels FILE.gz --output NEW_DIR'
+status=0
+sh "$root/digits/evaluate" >out 2>err || status=$?
+[ "$status" -eq 1 ] && [ ! -s out ] &&
+    [ "$(cat err)" = 'Usage: ./evaluate IMAGES.gz LABELS.gz [EXPORT]' ] ||
+    { echo 'Unexpected evaluator response' >&2; exit 1; }
+
+echo 'Checking the chess export'
+cp "$root/chess/expand.c" "$root/chess/fr4c-q16.bin" .
+sh "$root/chess/check.sh"
+echo 'PASS  Examples and aggregate checks only. No training or scoring.'

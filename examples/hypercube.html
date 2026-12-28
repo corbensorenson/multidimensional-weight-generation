@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Inside an additive hypercube</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Avenir Next",system-ui,sans-serif;--ink:#152f3b;--dim:#4c6370;--teal:#006c62;--sea:#d1f5ed;--line:#d7e2e5;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--ink);background:#eef3f4}
+body{max-width:1008px;margin:auto;padding:24px 24px 34px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(24px,3.3vw,36px);letter-spacing:-1.1px;line-height:1.16}
+header,.spread,.move,.controls,.inspect,.list,.readout,.intro{display:flex;align-items:center}
+.spread,header,.move{justify-content:space-between;gap:12px}
+.intro{gap:15px}.logo{width:53px;flex:none}
+header{margin-bottom:20px}header p{color:var(--dim);margin-top:4px;font-size:15px}
+button,summary{cursor:pointer;font:inherit;font-weight:600;touch-action:manipulation}
+button{border:0;border-radius:9px;background:transparent;padding:0;color:inherit;min-height:42px}
+button:focus-visible,summary:focus-visible{outline:3px solid #d77807;outline-offset:2px;z-index:1}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{box-shadow:inset 0 0 0 2px #36958c}
+#reset{font-size:14px;border:1px solid #bacdd1;padding:0 15px}
+.panel{background:white;border-radius:19px;border:1px solid var(--line);box-shadow:0 6px 15px #16344206}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:var(--ink);border-radius:16px 16px 0 0}
+nav button{font-size:15px;color:#dae8eb}nav button[aria-current=step]{background:#99f2dd;color:#073e3a}
+nav span{font:13px var(--mono);opacity:.84;margin-right:8px}
+.stage{background:#224452;color:white;border-radius:0 0 16px 16px;padding:17px 23px 19px}
+h2{font-size:21px;letter-spacing:-.35px;line-height:1.2}
+.stage p{font-size:15px;color:#e5f3f4;max-width:70ch}
+.move{margin-bottom:5px}.controls{gap:8px;flex:none}
+.controls button{border:1px solid #91a8ae;padding:0 15px;font-size:14px}
+#next{border:none;background:#acf5e4;color:#083b39;min-width:135px}
+.readout{justify-content:space-between;gap:16px}
+#out{flex:none;color:#b0f6e2;font:600 18px var(--mono);white-space:nowrap;min-width:183px;text-align:right}
+#board{margin:14px 0;padding:18px 23px 14px}
+#lists,#slices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.list{gap:6px}.list strong{font:600 19px var(--mono);width:23px}
+.token{flex:1;text-align:center;padding:5px 0;font:600 16px/24px var(--mono);border:1px solid var(--line);border-radius:7px;background:white}
+.token.used{color:var(--teal);background:#ebfaf7;border-color:#acdccc}
+.token.changed{color:white;background:var(--teal);border-color:var(--teal)}
+.explainer{font-size:14px;color:var(--dim);margin:12px 0;border-top:1px solid var(--line);padding-top:11px}
+figcaption{font-size:14px;font-weight:650;text-align:center;margin-bottom:6px}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.weight{position:relative;background:#edf2f4;color:#365462;font:500 18px var(--mono);border-radius:6px;min-height:39px}
+.weight.linked{background:var(--sea);color:#005951;font-weight:650}
+.weight.request{background:#00766a;color:white;font-weight:650}
+.weight[aria-pressed=true]{box-shadow:inset 0 0 0 2px #172f3a, inset 0 0 0 4px white}
+.weight[data-kept=yes]:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:currentColor;right:5px;top:5px}
+.inspect{gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:13px;font-size:14px;color:var(--dim)}
+#formula{font:600 15px/1.5 var(--mono);color:var(--teal)}
+#cost{padding:17px 23px 15px}
+#cost h2{font-size:18px}
+#key{font-size:13px;color:var(--dim)}
+#key:before{content:"";display:inline-block;vertical-align:2px;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:6px}
+table{border-collapse:collapse;width:100%;text-align:right;table-layout:fixed;margin:9px 0}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line)}
+thead th{font-size:13px;font-weight:600;color:var(--dim);vertical-align:bottom}
+th:first-child{width:31%;text-align:left}
+td{font:16px var(--mono)}
+td:last-child{font-family:inherit;font-size:14px}
+tbody th{padding:0 4px}
+tbody button{display:block;text-align:left;font-size:14px;width:100%;padding:0 6px;min-height:38px}
+tbody button:before{content:"";display:inline-block;width:10px;height:10px;border:1px solid #849ca3;border-radius:50%;margin-right:8px}
+tbody [aria-pressed=true]:before{border-color:var(--teal);background:var(--teal);box-shadow:inset 0 0 0 2px white}
+tr.active{background:#e5f8f3;color:#064e49}
+.note,details{font-size:14px;color:var(--dim)}summary{color:var(--teal);padding:6px 0}
+details p{margin:4px 0}#math{border-left:3px solid #8bd8c5;padding-left:11px;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ body{padding:14px 11px 22px}header{margin:1px 3px 14px}.logo{width:37px}.intro{gap:8px}
+ header p{font-size:13px}h1{font-size:23px}
+ nav{gap:2px;padding:5px}nav span{display:block;margin:0 0 2px;font-size:11px}nav button{font-size:12px;min-height:46px}
+ #reset{font-size:13px;padding:0 10px}
+ .stage{display:grid;grid-template-columns:1fr;padding:14px}
+ .move{display:contents}.controls{grid-row:3;justify-content:space-between;margin-top:12px}
+ h2{font-size:18px}.readout{display:block}.stage p{font-size:14px;margin:6px 0 8px}#out{display:block;text-align:left;font-size:15px;white-space:normal}
+ #board,#cost{padding:14px;margin:11px 0}#lists,#slices{gap:10px}
+ .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.list strong{grid-column:1/-1;width:auto;text-align:center;font-size:15px}
+ .token{font-size:14px;padding:2px 0}
+ .matrix{gap:3px}.weight{font-size:15px;min-height:42px}.weight[data-kept=yes]:after{width:4px;height:4px;top:4px;right:4px}
+ .inspect{gap:4px}.inspect,#formula,.explainer,.note,details{font-size:13px}
+ .explainer{margin:9px 0;padding-top:9px}figcaption{font-size:12px}
+ #cost h2{font-size:16px}#key{font-size:12px}
+ th,td{padding:6px 3px}thead th{font-size:12px}td{font-size:14px}td:last-child{font-size:12px}
+ tbody button{font-size:13px;min-height:46px;padding:0}tbody th{padding:0 2px}tbody button:before{width:8px;height:8px;margin-right:4px}
+}
+@media(max-width:510px){
+ .logo{display:none}h1{font-size:21px}.intro{display:block}header{gap:6px}header p{font-size:12px}
+ #lists,#slices{gap:6px}#board,#cost{padding:11px 8px}#slices{gap:8px}
+ .token{border:none;background:#f1f4f7;font-size:12px}.weight{font-size:13px;border-radius:5px}.matrix{gap:1px}
+ .weight[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #172f3a,inset 0 0 0 2.5px white}
+ .inspect{display:block}#formula{display:block;margin-bottom:4px}#cost .spread{display:block;margin-left:3px}
+ .note,details{padding:0 3px}nav button{font-size:11px}#key{margin-top:5px}
+ th:first-child{width:29%}th:nth-child(2){width:20%}th:nth-child(3){width:13%}th:nth-child(4){width:17%}
+}
+@media(max-width:365px){
+ body{padding:10px 6px}.stage{padding:11px}h1{font-size:18px}#lists,#slices{gap:5px}#reset{padding:0 6px}
+ .weight{font-size:12px}.token{font-size:11px}
+ nav{padding:3px;gap:0}nav button{font-size:10px}
+ #formula,thead th,td:last-child{font-size:11px}tbody button{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="intro">
+  <svg class="logo" viewBox="0 0 56 56" fill="#cdf3e9" stroke="#007467" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+   <path d="M3 38 28 26 53 38 28 51Z"/><path d="M3 27 28 15 53 27 28 40Z" fill="#fff"/><path d="M3 16 28 4 53 16 28 29Z"/><path d="m11 12 25 13m-17-17 25 13M11 20 36 8m-17 16 25-12" stroke-width="1.2"/>
+  </svg>
+  <div><h1>Inside an additive hypercube</h1><p>9 outer values define 27 inner weights.</p></div>
+ </div>
+ <button id="reset">Restart</button>
+</header>
+<main>
+<nav aria-label="Choose a step"></nav>
+<section class="stage" aria-label="Walkthrough">
+ <div class="move">
+  <h2 id="title"></h2>
+  <div class="controls"><button id="back">← Back</button><button id="next"></button></div>
+ </div>
+ <div class="readout" aria-live="polite" aria-atomic="true"><p id="story"></p><output id="out"></output></div>
+ <p id="math" hidden></p>
+</section>
+<section id="board" class="panel" aria-label="Outer lists and three slices">
+ <div id="lists"></div>
+ <div class="explainer" id="guide"></div>
+ <div id="slices"></div>
+ <div class="inspect"><output id="formula" aria-live="polite"></output><span id="how">Select a weight to see its sum.</span></div>
+</section>
+<section id="cost" class="panel" aria-label="Execution strategies">
+ <div class="spread"><h2>Work so far</h2><p id="key">Dots show weights kept by the selected strategy.</p></div>
+ <table aria-label="Cumulative generation and reads, current cache and last action">
+  <thead><tr><th scope="col">Strategy</th><th scope="col">Generated</th><th scope="col">Kept</th><th scope="col">Outer reads</th><th scope="col">This step</th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <p class="note" id="note"></p>
+ <details><summary>How to read the counts</summary>
+  <p>Uncached JIT generates a row just in time and discards it. The three lists define 27 positions throughout. The slices preview their values, even when a strategy has generated none. Inspecting a cell only changes the preview.</p>
+  <p><strong>Generated</strong> counts every weight calculation, including repeats. <strong>Kept</strong> counts cached weights after use, excluding temporary results. <strong>Outer reads</strong> counts list entries used for generation. One row reads A once, B three times and C once. Full expansion builds nine rows separately, for 45 reads.</p>
+  <p>Changing A[2] affects nine weights. Here we flush every cached weight for simplicity, including 18 unchanged ones in the full cache. These counts describe this algorithm. They do not measure runtime or peak memory.</p>
+ </details>
+ <details><summary>Can the 27 weights vary independently?</summary><p>No. Increasing A[2] moves nine sums together. Even the nine outer values have two redundant shifts. Add a constant to all of A and subtract it from all of B or all of C. Every sum stays the same. This additive rule has seven independent degrees of freedom.</p></details>
+ <details><summary>Keyboard shortcuts</summary><p>Use ← and → to change steps outside the slices. Tab to a slice and use its arrow keys to inspect weights. Press Enter or Space to select a button.</p></details>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const steps=['Lists','Read','Repeat','Gradient','Update','Reread'];
+const strategies=['Uncached JIT','Cache one row','Expand all'];
+const initial=[[1,2,3],[10,20,30],[100,200,300]];
+const fmt=row=>'['+row.join(', ')+']';
+const sum=(lists,i,j,k)=>lists[0][i]+lists[1][j]+lists[2][k];
+const label=(i,j,k)=>'W('+(i+1)+', '+(j+1)+', '+(k+1)+')';
+let stage=0,selected=1,inspect=5;
+
+function engine(policy){
+ const saved=new Map();
+ let generated=0,reads=0,action='Empty',evicted=0;
+ function makeRow(lists,i,k){
+  const a=lists[0][i],c=lists[2][k];
+  generated+=3;reads+=5;
+  return lists[1].map(b=>a+b+c)
+ }
+ function request(lists){
+  if(policy===0){action='Discard';return makeRow(lists,1,0)}
+  if(saved.has(1)){action='Hit';return saved.get(1)}
+  if(policy===1){saved.set(1,makeRow(lists,1,0));action='Fill row'}
+  else{
+   for(let k=0;k<3;k++)for(let i=0;i<3;i++)saved.set(k*3+i,makeRow(lists,i,k));
+   action='Fill all'
+  }
+  return saved.get(1)
+ }
+ function flush(){evicted=saved.size*3;saved.clear();action=evicted?'Flush '+evicted:'Empty'}
+ return {request,flush,snapshot:()=>({generated,reads,action,kept:saved.size*3,rows:new Set(saved.keys())})}
+}
+// Replaying the fixed prefix also makes backward jumps deterministic.
+function stateAt(n){
+ const lists=initial.map(a=>a.slice()),engines=strategies.map((_,i)=>engine(i));
+ let result=null,g=null,loss=null;
+ for(let t=1;t<=n;t++){
+  if(t===3){g=result[2]-135;loss=g*g/2;continue}
+  if(t===4){
+   lists[0][1]-=g;
+   engines.forEach(e=>e.flush());result=null;continue
+  }
+  const rows=engines.map(e=>e.request(lists));
+  if(rows.some(r=>r.some((v,j)=>v!==rows[0][j])))throw Error('Row mismatch');
+  result=rows[0]
+ }
+ const stats=engines.map(e=>e.snapshot());
+ if(n===3)stats.forEach(x=>x.action='No read');
+ return {lists,result,g,loss,stats}
+}
+function button(text,fn){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b
+}
+const walk=steps.map((s,n)=>{
+ const b=button(s,()=>go(n)),index=document.createElement('span');
+ index.textContent=n+1;b.prepend(index);b.setAttribute('aria-label','Step '+(n+1)+' of 6, '+s);
+ document.querySelector('nav').append(b);return b
+});
+const table=strategies.map((name,index)=>{
+ const row=document.querySelector('tbody').insertRow(),th=document.createElement('th');
+ th.scope='row';row.append(th);
+ const choose=button(name,()=>{selected=index;render()});th.append(choose);
+ for(let j=0;j<4;j++)row.insertCell();
+ return {row,choose}
+});
+const captions=[],cells=[];
+for(let k=0;k<3;k++){
+ const figure=document.createElement('figure'),cap=document.createElement('figcaption'),m=document.createElement('div');
+ captions.push(cap);figure.append(cap,m);m.className='matrix';
+ for(let t=0;t<9;t++){
+  const p=k*9+t,b=button('',()=>focusCell(p));
+  b.className='weight';b.onkeydown=e=>{
+   const [i,j]=[Math.floor(t/3),t%3];
+   const move={ArrowRight:3*i+(j+1)%3,ArrowLeft:3*i+(j+2)%3,ArrowDown:(t+3)%9,ArrowUp:(t+6)%9}[e.key];
+   if(move===undefined)return;
+   e.stopPropagation();e.preventDefault();focusCell(k*9+move);cells[inspect].focus()
+  };
+  cells.push(b);m.append(b)
+ }
+ $('slices').append(figure)
+}
+function focusCell(p){inspect=p;paint(stateAt(stage))}
+function paint({lists,stats}){
+ const k=Math.floor(inspect/9),i=Math.floor(inspect%9/3),j=inspect%3;
+ $('lists').replaceChildren();
+ lists.forEach((values,l)=>{
+  const group=document.createElement('div');group.className='list';
+  const letter='ABC'[l];group.setAttribute('role','group');group.setAttribute('aria-label','List '+letter);
+  const name=document.createElement('strong');name.textContent=letter;group.append(name);
+  values.forEach((value,u)=>{
+   const item=document.createElement('span');item.className='token';
+   if(u===[i,j,k][l])item.classList.add('used');
+   const changed=l===0&&u===1&&stage>=4;
+   if(changed)item.classList.add('changed');
+   item.textContent=value;item.title=letter+'['+(u+1)+'] = '+value+(changed?' (was 2)':'');
+   group.append(item)
+  });
+  $('lists').append(group)
+ });
+ captions.forEach((c,l)=>c.textContent='C['+(l+1)+'] = '+lists[2][l]);
+ cells.forEach((b,p)=>{
+  const z=Math.floor(p/9),x=Math.floor(p%9/3),y=p%3;
+  const kept=stats[selected].rows.has(z*3+x);
+  const value=sum(lists,x,y,z);
+  b.textContent=value;b.dataset.kept=kept?'yes':'no';
+  b.classList.toggle('request',x===1&&z===0);
+  b.classList.toggle('linked',x===1&&stage>=4);
+  b.tabIndex=p===(z===k?inspect:z*9+5)?0:-1;
+  b.setAttribute('aria-pressed',p===inspect);
+  b.setAttribute('aria-label',label(x,y,z)+' equals '+value+(x===1&&stage>=4?', up by 3':'')+(kept?', cached':', uncached'))
+ });
+ const v=sum(lists,i,j,k);
+ $('formula').textContent=label(i,j,k)+' = '+lists[0][i]+' + '+lists[1][j]+' + '+lists[2][k]+' = '+v;
+ $('how').textContent=stage>=4&&i===1?'Previously '+(v-3)+' · increased by 3':'Select a weight to see its sum.'
+}
+function go(n){stage=Math.max(0,Math.min(5,n));inspect=5;render()}
+function render(){
+ const state=stateAt(stage),{result,stats,g,loss}=state;
+ const text=[
+  ['Three lists, one rule','Pick one value from each list and add them. Rows choose A, columns choose B and each slice chooses C. Indices start at 1.','W(i,j,k) = A[i] + B[j] + C[k]'],
+  ['Read the middle row','Ask for W(2, :, 1). Fix A[2] and C[1], then add each value in B. All three strategies return the same row.',fmt(result||[])],
+  ['Read the same row again','The uncached strategy computes three weights again. Both caches return the row without touching the outer lists.',fmt(result||[])],
+  ['Trace the error back','W(2, 3, 1) is 132. With target 135, half the squared error is '+loss+'. Each selected value contributes with derivative 1.','132 − 135 = −3'],
+  ['Change one value and flush','Take a step of size 1 on A[2] alone. Hold B and C fixed. All nine middle-row weights increase by 3. Both caches are cleared.','A[2] = 2 − (−3) = 5'],
+  ['Read the updated row','Every strategy now returns the same new row. Its last value reaches 135. The full cache regenerated all 27 weights to answer this request.',fmt(result||[])]
+ ][stage];
+ $('title').textContent=text[0];$('story').textContent=text[1];$('out').textContent=text[2];
+ $('math').hidden=stage!==3;
+ $('math').textContent='Gradients for A[2], B[3] and C[1] are '+[g,g,g].join(', ').replaceAll('-','−')+'. The other six gradients are zero.';
+ walk.forEach((b,i)=>{if(i===stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ $('back').disabled=!stage;$('next').textContent=['Read row →','Repeat →','Find gradient →','Update A[2] →','Read again →','Start over ↺'][stage];
+ $('guide').textContent=stage<4?'Rows use A, columns use B. Dark teal marks the requested row. All 27 sums are shown for inspection.':'Every middle row changed by +3. Dark teal marks the requested row, light teal marks the other changes.';
+ table.forEach(({row,choose},i)=>{
+  choose.setAttribute('aria-pressed',i===selected);row.classList.toggle('active',i===selected);
+  const s=stats[i];
+  [s.generated,s.kept,s.reads,s.action].forEach((v,j)=>row.cells[1+j].textContent=v)
+ });
+ $('note').textContent=[
+  'All strategies start empty. The preview above is separate from generation and cache storage.',
+  'Generating one row costs five outer reads. Expanding all nine rows costs 45.',
+  'A cache hit adds nothing to either cumulative count. The uncached strategy keeps zero weights.',
+  'The last result supplies the error. Differentiating it leaves both caches intact.',
+  'The row cache drops 3 weights and the full cache drops 27. The running totals stay unchanged.',
+  'The row cache generated 6 weights in total. The full cache generated 54 because it filled twice.'
+ ][stage];
+ paint(state)
+}
+$('back').onclick=()=>go(stage-1);
+$('next').onclick=()=>stage===5?$('reset').click():go(stage+1);
+$('reset').onclick=()=>{selected=1;go(0)};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(stage+(e.key==='ArrowRight'?1:-1))}
+});
+render();
+</script>
+</body>
+</html>

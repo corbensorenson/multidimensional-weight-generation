@@ -1,0 +1,13 @@
+# Keep source, scripts and checksum-sensitive text tables in LF form.
+* text=auto eol=lf
+*.tsv text eol=lf
+*.csv text eol=lf
+*.svg text eol=lf
+
+# Preserve exact packets and rendered files.
+*.bin binary
+*.wasm binary
+*.png binary
+*.pdf binary
+*.gz binary
+*.zip binary

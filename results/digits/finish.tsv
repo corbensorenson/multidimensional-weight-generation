@@ -1,0 +1,4 @@
+predictor	correct	accuracy	mean_nats	extra_errors	updates	batch	train_cpu_s
+original_average	4962	99.24%	0.032908090100338114	0	0	-	-
+gradient	4960	99.20%	0.034367719252941339	2	8	256	2.205583
+generalized_gauss_newton	4955	99.10%	0.03662365193590858	7	8	256	2.240574

@@ -1,0 +1,7 @@
+checkpoint	chess_group	seed	width	terms	profile	shift	initial_wrong	final_wrong	packet_B	export_B	exact	inventory_min	inventory_max	i16_bound	search
+h3_fr4c_s0	1	0	64	4	SQ13	34	146	0	14740	98700	yes	-14788	5544	proved	yes
+h3_fr4c_s1	1	1	64	4	SQ13	35	116	0	14740	98700	yes	-9522	5526	proved	no
+h3_fr4c_s2	1	2	64	4	SQ13	35	107	0	14740	98700	yes	-8387	3705	proved	no
+h1_fr4	13	0	64	4	SQ13	34	152	0	14740	98700	yes	-22204	8071	proved	no
+h1_fr4_s1	13	1	64	4	SQ13	34	147	0	14740	98700	yes	-12353	5452	proved	no
+h1_fr4_s2	13	2	64	4	SW17	32	235	0	14740	98700	yes	-37908	5368	open	no

@@ -2,7 +2,7 @@
 
 At width 256 with one stream, **Blocks retains 4,616,168 bytes**. A full reader that released its factors after building the matrices would retain **8,122,856 bytes**. That gives a **1.76×** ratio, or **43.2% fewer bytes** with Blocks. This is recalculated storage. The benchmark timed a full reader that kept its factors.
 
-[Explore the memory limits](../../examples/cache.html). Set the limit to **8,122,856** bytes. At width 256 with one stream the recalculated full reader fits exactly. The original Full reader exceeds that limit by 1,187,328 bytes.
+[Explore the memory limits](https://corbensorenson.github.io/multidimensional-weight-generation/examples/cache.html). Set the limit to **8,122,856** bytes. At width 256 with one stream the recalculated full reader fits exactly. The original Full reader exceeds that limit by 1,187,328 bytes.
 
 ## What changes when the reader releases the factors?
 

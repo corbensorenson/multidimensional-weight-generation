@@ -1,6 +1,6 @@
 # Build the four Rook readers offline
 
-[Open Rook](../rook.html) · [See request 34](../demo.png) · [Check the integer table](../README.md) · [Third-party notices](../../THIRD-PARTY-NOTICES.md)
+[Open Rook](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html) · [See request 34](../demo.png) · [Check the integer table](../README.md) · [Third-party notices](../../THIRD-PARTY-NOTICES.md)
 
 The page works on its own. To rebuild its four WebAssembly modules, use a local POSIX shell, `mktemp`, a C11 compiler, Node.js and Rust with the `wasm32-unknown-unknown` standard library already present. The build uses no package manager. From the project root, choose a fresh output name.
 

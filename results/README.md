@@ -12,7 +12,7 @@
 
 ## Follow one address through a chess search
 
-Open [Rook](../chess/rook.html) locally in a WebAssembly browser. The viewer opens at request **34**. The engine considers a white pawn on a3. Which twelve numbers give the first weight in its row? Compare the four readers as the search settles on d2–d4.
+Open [Rook](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html) in a WebAssembly browser. The viewer opens at request **34**. The engine considers a white pawn on a3. Which twelve numbers give the first weight in its row? Compare the four readers as the search settles on d2–d4.
 
 | Step | In the chess evaluator |
 |---|---|
@@ -21,7 +21,7 @@ Open [Rook](../chess/rook.html) locally in a WebAssembly browser. The viewer ope
 | **Learning** | An update to one file value can move 96 weights in that unit, one for each piece type and rank. The other factors set the size and sign of each change. |
 | **Decoding** | Generate a group of weights, use it and decide whether to keep it for the next position. A cache must be refreshed if the underlying values change. |
 
-[![Rook generates a weight for a pawn on a3. Across two separate games, 48 cached groups needed 74,492 fills and 80 groups needed 7,237.](../paper/opening.svg)](../chess/rook.html)
+[![Rook generates a weight for a pawn on a3. Across two separate games, 48 cached groups needed 74,492 fills and 80 groups needed 7,237.](../paper/opening.svg)](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html)
 
 The trainer built all 49,152 first-layer weights from 7,168 factors. Biases and output weights bring the trained count to 7,361. At inference, a [14,740-byte packet](../chess/README.md) can recreate the 98,700-byte integer export exactly. All [six historical four-term models](chess/rook-conversions.tsv) converted exactly, including three trained without an export penalty. Unpenalized seed 2 required a separate shift-32 generation check and lacks a proof that signed 16-bit running sums stay in range. Only penalized seed 0 was used for the cache measurements.
 
@@ -47,7 +47,7 @@ Aligned averaged **98.0294%** against **96.7980%** for ordinary convolution at 8
 
 ## Try it offline
 
-Open [the hypercube](../examples/hypercube.html) in a browser. Three lists of three numbers define 27 weights. Read a row twice, then change one value. Watch which weights move and which cached entries need replacing.
+Open [the hypercube](https://corbensorenson.github.io/multidimensional-weight-generation/examples/hypercube.html) in a browser, or open `examples/hypercube.html` from a downloaded copy. Three lists of three numbers define 27 weights. Read a row twice, then change one value. Watch which weights move and which cached entries need replacing.
 
 From the root, check the saved numbers with a POSIX shell, Awk and `cksum`. Keep LF line endings.
 
@@ -67,14 +67,14 @@ The commands below assume a writable copy of the repository. [Check requirements
 
 | Evidence | What the comparison tells us | Can I rerun this? |
 |---|---|---|
-| [Chess](../chess/README.md) | [Six exact integer conversions](chess/rook-conversions.tsv), each from 98,700 to 14,740 bytes | Rebuild the supplied penalized seed 0 and [step through its opening](../chess/rook.html). The other five conversions are saved records only. |
+| [Chess](../chess/README.md) | [Six exact integer conversions](chess/rook-conversions.tsv), each from 98,700 to 14,740 bytes | Rebuild the supplied penalized seed 0 and [step through its opening](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html). The other five conversions are saved records only. |
 | [Digit counts](confirmation/README.md) | Ten starts per recipe on previously exposed MNIST digits | Yes with [your own archives](../digits/README.md). Training and scoring commands are included. |
 | [377-value sharing](sharing377/README.md) | Five designs trained from each of ten seeds. The last 5,000 MNIST training images give a separate descriptive validation result. | [Apple M1 command](sharing377/reproduce/README.md) with the original training recipe and your own archives. On 28 December 2026 the author ran the command once on a shared Apple M1 with the original seeds and images. All 50 models matched both reported hit counts, on the additional QMNIST digits and on MNIST validation. |
 | [Exploratory sharing](digits/pairing.tsv) | Three seeds, 8,192 updates, 14,595 ordinary hits, 14,723 scrambled, 14,742 cyclic and 14,788 aligned out of 15,000 | [Three mixer rules](../digits/README.md#train-one-model) and [aggregate checks](alignment/README.md). The historical narrow fits are summarized separately. |
 | [Bit assignment](other-tests/bit-order.md) | Random ordering recovered 81.01% of the selected split’s gain over contiguous bits (0.09670 of 0.11937 bits/byte) | [Check the operator, inverse and 2,901/3,581 ratio](../bit-order/README.md). Historical layout search and training remain separate. |
 | [Recurrent width](other-tests/text.md) | The wider factored model won 72 of 80 streams at similar trained size. Equal-width dense won all 80. | Saved comparisons only. At the smaller budget the dense file was 316 bytes smaller despite 8,244 more trained values. |
 | [Projection cache](other-tests/cache.md) | At width 256 with one stream, blocks used 4.62 MB against an estimated 8.12 MB after releasing the full reader’s factors. | [Recalculate retained bytes](other-tests/cache-storage.tsv) and inspect [original timings](other-tests/cache.tsv). The timing harness is separate. |
-| [Spatial rules](other-tests/representations.md) | Nine Walsh columns tied signed permutations on digit accuracy at 94.60% and led on clothing, 79.89% to 79.35%. | Summary and [signed arithmetic](../examples/signed.html) only. |
+| [Spatial rules](other-tests/representations.md) | Nine Walsh columns tied signed permutations on digit accuracy at 94.60% and led on clothing, 79.89% to 79.35%. | Summary and [signed arithmetic](https://corbensorenson.github.io/multidimensional-weight-generation/examples/signed.html) only. |
 | [Quantization](digits/quantization.tsv) | At 453 bytes, symmetry sharing made 189 validation errors against 286 with ordinary convolution. | Saved counts. The two models took 32,768 and 76,896 updates. |
 
 **Memory accounting.** All three timed readers kept the trained factors. If Full released 1,187,328 bytes after expansion, it would use 1.76× the persistent tensor bytes of Blocks with one stream and 1.48× with eight. Projection storage alone would be 3.89× as large (4,718,592 versus 1,211,904 bytes). At one stream Blocks processed 487 bytes/s, 57.9% of the original Full rate of 841 bytes/s. We did not time Full after releasing the factors.
@@ -102,7 +102,7 @@ The package includes a [51,088-byte bundle](../digits/README.md#check-the-record
 
 ## Draw a digit
 
-Open [Digit lab](../digits/draw.html) locally. Draw a stroke and choose **Compare sharing**. Both 377-value models reuse each weight equally often. One ties connections by the relative rotation or reflection between two views of a stroke. The other scrambles those assignments. Try to find a stroke where the two disagree. The bars describe your drawing alone.
+Open [Digit lab](https://corbensorenson.github.io/multidimensional-weight-generation/digits/draw.html). Draw a stroke and choose **Compare sharing**. Both 377-value models reuse each weight equally often. One ties connections by the relative rotation or reflection between two views of a stroke. The other scrambles those assignments. Try to find a stroke where the two disagree. The bars describe your drawing alone.
 
 <details>
 <summary>Historical search, missed targets and the 511-value reconstruction</summary>
@@ -128,10 +128,10 @@ The chart includes a teacher and a timing probe. The horizontal scale varies by 
 
 | Open locally | Try this | Source or data |
 |---|---|---|
-| [Hypercube](../examples/hypercube.html) | Compare generating a row on demand, caching one row and expanding all 27 positions. | [hypercube.cpp](../examples/hypercube.cpp) |
-| [Signed permutations](../examples/signed.html) | Move across the grid. At the initial site, subtracting distant anchors changes the raw sum from 189 to −11. The neural experiment also scales each column. | [signed.cpp](../examples/signed.cpp) |
+| [Hypercube](https://corbensorenson.github.io/multidimensional-weight-generation/examples/hypercube.html) | Compare generating a row on demand, caching one row and expanding all 27 positions. | [hypercube.cpp](../examples/hypercube.cpp) |
+| [Signed permutations](https://corbensorenson.github.io/multidimensional-weight-generation/examples/signed.html) | Move across the grid. At the initial site, subtracting distant anchors changes the raw sum from 189 to −11. The neural experiment also scales each column. | [signed.cpp](../examples/signed.cpp) |
 | Direct contraction | Apply small matrix products without building the full layer. Check all 24 outer gradients against expansion. | [contraction.cpp](../examples/contraction.cpp) |
-| [Memory and throughput](../examples/cache.html) | Compare three timed readers and the recalculated storage estimate under a byte limit. | [Timing records](other-tests/cache.tsv) |
+| [Memory and throughput](https://corbensorenson.github.io/multidimensional-weight-generation/examples/cache.html) | Compare three timed readers and the recalculated storage estimate under a byte limit. | [Timing records](other-tests/cache.tsv) |
 
 From a writable copy of the root, choose `hypercube`, `signed` or `contraction`. Only the C++17 standard library is needed.
 

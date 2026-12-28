@@ -13,4 +13,4 @@ sh verify
 sh check-examples
 ```
 
-The first checks arithmetic in saved tables. The second builds native examples and checks the chess conversion. Neither repeats training or establishes accuracy. See the [reader guide](README.md) for requirements. The hosted workflow and Linux support (Ubuntu) remain untested.
+The first checks arithmetic in saved tables. The second builds native examples and checks the chess conversion. Neither repeats training or establishes accuracy. See the [reader guide](README.md) for requirements.

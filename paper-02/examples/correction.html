@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Where does one correction go?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122c3a;--teal:#00665d;--mint:#e3f2ee;--line:#a9bfbe;--fog:#f1f6f7;--slate:#425967;--paper:#fff;--warm:#913c21}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 "Avenir Next","Segoe UI",sans-serif}
+main{max-width:980px;padding:28px 5% 60px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.08;letter-spacing:-.035em;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.5rem);margin:21px 0 12px}
+h2{font-size:clamp(1.45rem,3vw,2.1rem);margin:8px 0 16px}
+h3{font-size:1.2em}
+header{display:flex;gap:12px;align-items:center;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+header svg{width:46px;height:40px}
+.lead{font-size:1.1em;max-width:68ch}
+button,summary{font:inherit;font-weight:600;color:inherit;cursor:pointer}
+button{padding:7px 12px;background:var(--paper);border:1px solid var(--line);border-radius:7px;min-height:44px;touch-action:manipulation}
+button[aria-pressed=true],.k0{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+button:disabled{cursor:auto;opacity:1}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:23px 0 12px}
+#pairs{display:flex;gap:6px;font-size:.93rem}
+#reset{border-color:transparent;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+body:not(.ready) .tools,.prompt{display:none}
+.ready .prompt{display:inline}
+.stage{display:grid;grid-template-columns:1fr 2fr;gap:18px;padding:24px 0 16px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+#start{padding-right:18px;border-right:1px solid var(--line)}
+#result,#tables,.ties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.reads{font:15px/1.4 Menlo,Consolas,monospace;color:var(--slate);margin:5px 0 14px}
+.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.matrix>*{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:101px;border-radius:5px;line-height:1.25;padding:4px 0;position:relative}
+.matrix small{font:600 13px/1.4 "Avenir Next",sans-serif}
+.matrix b{font:bold clamp(20px,2.45vw,26px)/1.4 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.cell{background:var(--fog)}
+.cell.k0{background:var(--ink)}
+.k1,.k2{background:var(--mint);color:var(--teal)}
+.k1:before,.k2:before{content:"";position:absolute;background:currentColor;inset:0 0 auto;height:3px}
+.k2:before{inset:0 auto 0 0;width:3px;height:auto}
+.k3{outline:1px dashed var(--slate);outline-offset:-1px;background:var(--paper)}
+.cell span{font:14px/1.45 Menlo,monospace}
+#tiles button{gap:6px}
+.annotation{margin:12px 0 8px;font-size:.95em;color:var(--slate)}
+#status{font-weight:700;font-size:1.1em;color:var(--teal);margin-top:10px}
+details{margin-top:12px;background:var(--fog);border-radius:8px;padding:0 18px}
+summary{padding:14px 0}
+details[open]{padding-bottom:18px}
+p+p,details p{margin-top:10px}
+.formula{line-height:1.8;font-size:1.2em;font-family:Georgia,serif}
+table{border-collapse:collapse;width:100%;background:var(--paper);font-size:.93rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:bold;padding:13px 0 8px}
+td,th{padding:7px;text-align:center;border-bottom:1px solid var(--line)}
+aside{margin-top:36px;padding-top:25px;border-top:2px solid var(--ink)}
+.ties{margin:20px 0}
+.ties div{border-left:4px solid var(--teal);padding:10px 14px;background:var(--mint)}
+.ties div:first-child{background:var(--fog);border-color:var(--slate)}
+.ties strong{font:700 1.35em/1.5 Georgia,serif}
+@media(max-width:740px){
+ main{padding:16px 4% 30px}body{font-size:16px}
+ .tools{margin-top:12px}.tools button{padding:6px 9px}
+ .stage{display:block;padding:12px 0}
+ #start{border:0;padding:0;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #tiles{width:46%;max-width:210px}
+ #tiles button{min-height:48px;gap:0}
+ #tiles small{font-size:11px}
+ #tables{display:block}
+ #result,.ties{gap:9px}
+ .reads{margin:4px 0 7px;font-size:13px}
+ #start h3{font-size:1.02em}
+ .matrix{gap:3px}.matrix>*{min-height:84px}
+ .matrix b{font-size:clamp(15px,4.2vw,22px)}
+ .cell span{font-size:clamp(11px,2.9vw,14px);letter-spacing:-.04em}
+ .matrix small{font-size:12px}
+ .ties{grid-template-columns:1fr}
+ details{padding:0 12px}
+}
+@media(max-width:450px){#pairs{font-size:13px;gap:4px}.tools button{padding:4px 6px}#reset{font-size:13px}.tools{gap:2px}.lead{font-size:1em}#result h3{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+ @page{margin:13mm}
+ body{font:10pt/1.34 Arial,sans-serif}
+ main{padding:0;max-width:none}
+ .tools,.prompt,.ready .prompt{display:none}
+ .stage{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+ #start{display:block;border:0;padding:0}#tiles{width:100%}
+ .matrix>*,#tiles button{min-height:70px}.matrix b{font-size:14pt}
+ button[aria-pressed=true],.cell.k0{color:black;background:white;outline:3px double black;outline-offset:-3px}
+ #tables,.ties{display:grid;grid-template-columns:1fr 1fr}
+ .stage,details,aside,.ties,table{break-inside:avoid}
+ details{background:white;padding:0}details>summary{list-style:none}
+ td,th{padding:3px}table{font-size:9pt}h1{font-size:24pt}
+ .rounded div{border-color:black}
+}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 46 40" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M22 10h19m-6-6 6 6-6 6M10 21v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="2.6" fill="none"/><rect x="26" y="24" width="13" height="13" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg> Weight sharing</header>
+<h1>Where does one correction go?</h1>
+<p class="lead">Four weights start at 1. Each is a row factor <i>u</i> times a column factor <i>v</i>. <span class="prompt">Choose a weight. </span>Watch how the scale <i>c</i> changes which neighbor moves more.</p>
+<div class="tools"><div id="pairs" role="group" aria-label="Compare factor scales"><button disabled aria-pressed="true">½ vs 2</button><button disabled aria-pressed="false">½ vs 1</button><button disabled aria-pressed="false">1 vs 2</button></div><button id="reset" disabled>Reset</button></div>
+<noscript><p>The example below teaches entry 11 at scales ½ and 2. Enable JavaScript to choose another entry or compare the neutral scale 1.</p></noscript>
+<div class="stage">
+<section id="start"><div><h3>Starting grid</h3><p class="reads">u = (c, c)<br>v = (1/c, 1/c)</p></div><div id="tiles" class="matrix" role="group" aria-label="Starting weights"><button disabled aria-pressed="true" aria-label="Teach entry 11, currently one"><small>w11</small><b>1</b></button><button disabled aria-pressed="false" aria-label="Teach entry 12, currently one"><small>w12</small><b>1</b></button><button disabled aria-pressed="false" aria-label="Teach entry 21, currently one"><small>w21</small><b>1</b></button><button disabled aria-pressed="false" aria-label="Teach entry 22, currently one"><small>w22</small><b>1</b></button></div></section>
+<div id="result"><section><h3>c = 1/2</h3><p class="reads">u = (1/2, 1/2)<br>v = (2, 2)</p><div class="matrix"><div class="cell k0"><small>Taught</small><b>189/256</b><span>Δ −67/256</span></div><div class="cell k1"><small>Row</small><b>3/4</b><span>Δ −1/4</span></div><div class="cell k2"><small>Column</small><b>63/64</b><span>Δ −1/64</span></div><div class="cell k3"><small>Fixed</small><b>1</b><span>Δ 0</span></div></div></section><section><h3>c = 2</h3><p class="reads">u = (2, 2)<br>v = (1/2, 1/2)</p><div class="matrix"><div class="cell k0"><small>Taught</small><b>189/256</b><span>Δ −67/256</span></div><div class="cell k1"><small>Row</small><b>63/64</b><span>Δ −1/64</span></div><div class="cell k2"><small>Column</small><b>3/4</b><span>Δ −1/4</span></div><div class="cell k3"><small>Fixed</small><b>1</b><span>Δ 0</span></div></div></section></div>
+</div>
+<p class="annotation">One step with ηg = 1/16. Bold numbers are new weights. Δ gives the signed change from 1.</p>
+<div role="status" aria-atomic="true"><p id="explain">Entry 11 reads u₁ and v₁. Entry 22 reads neither and stays at 1.</p><p id="status">Both taught weights end at 189/256. The larger neighboring change switches from the row to the column.</p></div>
+<details><summary>Why does the taught weight move that far?</summary>
+<p>Give only the chosen entry a gradient <i>g</i>. Set the step size η so that <i>s</i> = η<i>g</i> = 1/16. Each update reads the old factors. The selected row factor becomes <i>c − s/c</i> and the selected column factor becomes <i>1/c − sc</i>.</p>
+<p class="formula">Δ taught = −s(c² + 1/c²) + s²</p>
+<p>Multiplying the two updated factors adds the cross term <b>s² = 1/256</b>. Exchanging ½ and 2 leaves the sum in parentheses unchanged. Both give −68/256 + 1/256. At the neutral scale 1, the change is −32/256 + 1/256.</p>
+<p>Only one factor changes for each neighbor. The row neighbor moves by −s/c² and the column neighbor by −sc². Those changes add up to the linear part alone.</p>
+</details>
+<details><summary>Can separate learning rates reproduce this?</summary>
+<p>Yes. Start all factors at 1. Give rows a rate of η/c² and columns a rate of ηc². In each table, multiply the new row and column factors within either column. Both routes give exactly the grid above.</p>
+<div id="tables"><table><caption>c = 1/2 · Row rate 4 × η · Column rate 1/4 × η</caption><thead><tr><th scope="col">Factor</th><th scope="col">Scaled<br>old → new</th><th scope="col">Unit start<br>old → new</th></tr></thead><tbody><tr><th scope="row">u₁</th><td>1/2 → 3/8</td><td>1 → 3/4</td></tr><tr><th scope="row">u₂</th><td>1/2 → 1/2</td><td>1 → 1</td></tr><tr><th scope="row">v₁</th><td>2 → 63/32</td><td>1 → 63/64</td></tr><tr><th scope="row">v₂</th><td>2 → 2</td><td>1 → 1</td></tr></tbody></table><table><caption>c = 2 · Row rate 1/4 × η · Column rate 4 × η</caption><thead><tr><th scope="col">Factor</th><th scope="col">Scaled<br>old → new</th><th scope="col">Unit start<br>old → new</th></tr></thead><tbody><tr><th scope="row">u₁</th><td>2 → 63/32</td><td>1 → 63/64</td></tr><tr><th scope="row">u₂</th><td>2 → 2</td><td>1 → 1</td></tr><tr><th scope="row">v₁</th><td>1/2 → 3/8</td><td>1 → 3/4</td></tr><tr><th scope="row">v₂</th><td>1/2 → 1/2</td><td>1 → 1</td></tr></tbody></table></div>
+<p>For any fixed positive scale, divide each scaled row by <i>c</i> and multiply each scaled column by <i>c</i> to recover the other route. The products agree. The chain rule preserves this relation on later simultaneous plain gradient steps if both routes see the same data, feedback, base rates and loss through those products.</p>
+<p>This argument uses exact arithmetic and current values. It makes no claim about Adam, stale caches, general rotations or hard rounding.</p>
+</details>
+<aside><h2>Can you change the first weight alone?</h2>
+<p>Now generate three weights from two stored values, <i>a</i> and <i>b</i>. Set both to 1. Both rules below give (1, 1, 1). Give only the first weight a gradient of 1 and take one gradient step with a learning rate of 1.</p>
+<div class="ties">
+<div><b>Share the first two weights</b><br><strong>(a, a, b) → (0, 0, 1)</strong><br>The first two weights both read <i>a</i>. Both fall to zero.</div>
+<div><b>Share the last two weights</b><br><strong>(a, b, b) → (0, 1, 1)</strong><br>Only the first weight reads <i>a</i>. The other two stay at one.</div>
+</div>
+<p>Try giving <i>a</i> and <i>b</i> separate learning rates. Under the first rule, the first two weights must still be equal. The second rule allows a correction that no choice of rates can produce under the first.</p>
+</aside>
+</main>
+<script>
+const pairs=[[.5,2],[.5,1],[1,2]];
+function frac(x){
+  if(x<0) return '−'+frac(-x);
+  let d=1;
+  while(!Number.isInteger(x*d)&&d<256) d*=2;
+  return d===1?String(x):x*d+'/'+d;
+}
+function calc(c,key){
+  const row=key>>1,col=key%2;
+  const u=[c,c],v=[1/c,1/c],s=1/16;
+  u[row]-=s/c;
+  v[col]-=s*c;
+  const values=[0,1,2,3].map(i=>u[i>>1]*v[i%2]);
+  const axes=[...u,...v].map((x,i)=>{
+    const old=i<2?c:1/c;
+    const plain=i<2?x/c:x*c;
+    return [frac(old),frac(x),frac(plain)];
+  });
+  return {c,u,v,values,axes};
+}
+function board(m,key){
+  return '<section><h3>c = '+frac(m.c)+'</h3><p class="reads">u = ('+frac(m.c)+', '+frac(m.c)+')<br>v = ('+frac(1/m.c)+', '+frac(1/m.c)+')</p><div class="matrix">'+m.values.map((x,i)=>{
+    const j=i^key;
+    return '<div class="cell k'+j+'"><small>'+['Taught','Row','Column','Fixed'][j]+'</small><b>'+frac(x)+'</b><span>Δ '+frac(x-1)+'</span></div>';
+  }).join('')+'</div></section>';
+}
+function rates(m,key){
+  const u=frac(1/(m.c*m.c)),v=frac(m.c*m.c);
+  return '<table><caption>c = '+frac(m.c)+' · Row rate '+u+' × η · Column rate '+v+' × η</caption><thead><tr><th scope="col">Factor</th><th scope="col">Scaled<br>old → new</th><th scope="col">Unit start<br>old → new</th></tr></thead><tbody>'+m.axes.map(([a,b,p],i)=>'<tr><th scope="row">'+['u₁','u₂','v₁','v₂'][i]+'</th><td>'+a+' → '+b+'</td><td>1 → '+p+'</td></tr>').join('')+'</tbody></table>';
+}
+function scene(key,mode){
+  const mm=pairs[mode].map(c=>calc(c,key));
+  const neutral=mode!==0;
+  const say=neutral?'With unit factors, the taught weight ends at 225/256. At either reciprocal scale it ends at 189/256.':'Both taught weights end at 189/256. The larger neighboring change switches from the row to the column.';
+  const label=i=>['11','12','21','22'][i];
+  return {
+    result:mm.map(m=>board(m,key)).join(''),
+    explain:'Entry '+label(key)+' reads u'+(key<2?'₁':'₂')+' and v'+(key%2?'₂':'₁')+'. Entry '+label(3-key)+' reads neither and stays at 1.',
+    status:say,
+    tables:mm.map(m=>rates(m,key)).join('')
+  };
+}
+const select=id=>document.getElementById(id);
+const keys=Array.from(document.querySelectorAll('#tiles button'));
+const modes=Array.from(document.querySelectorAll('#pairs button'));
+let key=0,mode=0;
+function refresh(){
+  const next=scene(key,mode);
+  for(const id of ['result','tables'])select(id).innerHTML=next[id];
+  for(const id of ['explain','status'])select(id).textContent=next[id];
+  keys.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===key)));
+  modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===mode)));
+}
+keys.forEach((el,i)=>el.onclick=()=>{key=i;refresh()});
+modes.forEach((el,i)=>el.onclick=()=>{mode=i;refresh()});
+select('reset').onclick=()=>{key=mode=0;document.querySelectorAll('details').forEach(d=>d.open=false);refresh()};
+document.querySelectorAll('button').forEach(el=>el.disabled=false);
+document.body.classList.add('ready');
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>{d.dataset.state=d.open?'open':'shut';d.open=true}));
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>{if(d.dataset.state==='shut')d.open=false}));
+</script>
+</body>
+</html>

@@ -14,6 +14,12 @@ How can a small set of trained values generate a much larger table of weights? S
 <a name="four-results"></a><a name="use-it-in-your-own-model"></a><a name="limits"></a>
 [Four results](paper-01/README.md#four-results) · [Use it in your own model](paper-01/README.md#use-it-in-your-own-model) · [Limits](paper-01/README.md#limits)
 
+### Paper 2 · [How far should one observation travel?](paper-02/README.md)
+
+Two players see the same 16 choices and outcomes. What can a grouping learned in earlier games tell them about cues they have yet to try?
+
+[Read the PDF](paper-02/paper/paper.pdf) · [Examples](paper-02/examples/README.md) · [Results and checks](paper-02/results/README.md) · [Code and guide](paper-02/)
+
 ## Try it
 
 Open [the live gallery](https://corbensorenson.github.io/multidimensional-weight-generation/) or open `index.html` in an extracted copy to explore the papers offline.
@@ -29,5 +35,7 @@ Run `sh verify` for the saved results or `sh check-examples` for the examples. T
 ## Licences and citation
 
 See each paper’s README for citation and file-level terms. Paper 1 uses [Apache 2.0](LICENSE) for original code, [CC BY 4.0](LICENSE-CC-BY-4.0) for the manuscript, documentation, results and chess weights, and [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0) for fitted digit weights. [Third-party terms](paper-01/THIRD-PARTY-NOTICES.md) apply separately. Please consider citing the paper you use.
+
+Paper 2 covers original code under [Apache 2.0](paper-02/LICENSE) and original text, figures and results under [CC BY 4.0](paper-02/LICENSE-CC-BY-4.0). See [credits](paper-02/CREDITS.md) and [third-party terms](paper-02/THIRD-PARTY-NOTICES.md).
 
 [Report a reproduction](CONTRIBUTING.md) · [Add a paper](tools/README.md)

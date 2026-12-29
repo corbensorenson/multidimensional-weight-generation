@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How far should one observation travel? · Multi Dimension Matrix</title>
+<style>
+:root{--paper:#faf8f1;--ink:#172f2e;--green:#086053;--red:#954524;--line:#c7cbbd;--soft:#edece2;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--paper);font:1.08rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0 auto;padding:0 clamp(1.2rem,4vw,4rem);max-width:74rem}
+header,footer{display:flex;justify-content:space-between;gap:.6rem 2rem;flex-wrap:wrap;font: .79rem/1.4 var(--mono);letter-spacing:.07em;padding:1.6rem 0;border-bottom:1px solid var(--ink)}
+header span{color:var(--green)}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:.24em}
+a:hover{color:var(--red)}a:focus-visible, input:focus-visible+label{outline:3px solid #d77230;outline-offset:4px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:0 6%;align-items:start}
+h1,h2{font:normal 2.12rem/1.06 Georgia,serif;margin:.55em 0;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(3.1rem,5.7vw,4.65rem);margin:.45em 0 .34em}
+.byline{font:.87rem/1.5 var(--mono);margin:1.9rem 0 0}
+.lead{font:1.38rem/1.36 Georgia,serif;margin:0 0 1.6rem;max-width:33ch}
+nav{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;margin-bottom:2.1rem}
+.pdf{color:var(--paper);background:var(--green);text-decoration:none;padding:.77em 1.3em;border-radius:.15em;font-weight:600}
+.pdf:hover{color:white;background:var(--ink)}
+figure{margin:2rem 0 2.5rem;min-width:0}
+figcaption,small,legend{display:block;font:.78rem/1.5 var(--mono);letter-spacing:.03em}
+figcaption{border-top:3px solid var(--green);padding:.7rem 0;text-transform:uppercase;color:var(--green)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:.55rem 0}
+fieldset input{position:absolute;width:1px;height:1px;opacity:0}
+label{cursor:pointer;display:inline-block;border:1px solid #6c827a;padding:.55em .95em;border-radius:1.5em;margin:0 .28em .7em 0;font-size:.95rem}
+input:checked+label{color:white;background:var(--ink);border-color:var(--ink)}
+#start:checked~.trace .trained,#trained:checked~.trace .start{display:none}
+.trace{--accent:var(--green);padding-top:.5rem}
+#start:checked~.trace{--accent:var(--red)}
+.line{display:grid;grid-template-columns:3.5rem 1fr;gap:1rem;align-items:center}
+.cue{display:grid;place-items:center;background:var(--soft);width:3.5rem;height:3.5rem;border-radius:50%;font:1.4rem var(--mono)}
+.connect{border-left:2px dashed var(--accent);margin:.2em 0 .2em 1.7rem;padding:.7rem 0 .7rem 2.65rem;color:var(--accent);font: .86rem/1.6 var(--mono)}
+.outcome{color:var(--accent);font-weight:650}
+.formula{font:1.08rem/1.6 var(--mono);color:var(--accent)}
+.trace p{font-size:.95rem}
+.band{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 6%;border-top:1px solid var(--ink);padding:1.5rem 0}
+.band p{margin:.65rem 0}
+.paths a{display:block;padding:.9rem 0;border-bottom:1px solid var(--line)}
+footer{border:0;border-top:1px solid var(--ink);letter-spacing:0}
+@media(max-width:760px){main,.band{display:block}figure{margin-top:1rem}h1{font-size:clamp(2.6rem,10.6vw,4rem)}.byline{margin-top:1.4rem}header,footer{padding:1rem 0}.lead{font-size:1.2rem}.band{padding:.8rem 0 1.5rem}.connect{padding-left:2.37rem}.paths{margin-bottom:1rem}}
+</style>
+</head>
+<body>
+<header><b>MULTI DIMENSION MATRIX</b><span>PAPER 02</span></header>
+<main>
+<section>
+<p class="byline">Corben Sorenson · December 2026 · Version 1.0.0</p>
+<h1>How far should one observation travel?</h1>
+<p class="lead">A player tries one tool and gets a hit. What should it try next when the cue changes?</p>
+<nav aria-label="Paper"><a class="pdf" href="paper/paper.pdf">Read the paper ↗</a><a href="README.md">Reader’s guide</a></nav>
+</section>
+<figure>
+<figcaption>Orchard &nbsp; / &nbsp; Game 5 &nbsp; / &nbsp; One recorded example</figcaption>
+<fieldset>
+<legend>Choose which cues share evidence</legend>
+<input id="start" type="radio" name="group"><label for="start">Initial grouping</label>
+<input id="trained" type="radio" name="group" checked><label for="trained">Learned grouping</label>
+<div class="trace">
+<div class="line"><span class="cue">9</span><div><small>Cue 9 · First choice</small><strong>Tool 2 hits</strong></div></div>
+<div class="connect"><span class="trained">Same group<br>Tool 2 gets +3</span><span class="start">Different groups<br>Tool 2 gets −1</span></div>
+<div class="line"><span class="cue">16</span><div><small>Cue 16 · Next choice</small><div class="outcome"><span class="trained">Tool 2 hits again</span><span class="start">Tool 3 misses</span></div></div></div>
+<p class="trained">Four earlier games taught the player to link these cues. Tool 2 now has the highest score.</p>
+<p class="start">The other tools tie at zero. The player’s tie rule chooses tool 3 over the other tied tools.</p>
+<small><a href="examples/player/README.md">Trace the calculation in the code</a></small>
+</div>
+</fieldset>
+</figure>
+<section class="band">
+<div><h2>Does it help in a new game?</h2>
+<p>We reset the tool scores and gave both players the same 16 choices and outcomes. On cues they had yet to try in that game, accuracy rose from 26.53% to 77.30% in the main population and from 26.33% to 63.09% under a different grouping rule.</p></div>
+<div><h2>What carried over?</h2>
+<p>Only the learned grouping. We supplied the number and size of groups. An ordinary table using the same grouping and update made exactly the same choices. When we supplied the wrong group count, a simpler pairwise player did better in live play. It was absent from the matched comparison.</p>
+<p><a href="results/README.md">Check the evidence and limits</a></p></div>
+</section>
+<section class="band">
+<h2>Try two smaller examples</h2>
+<div class="paths"><a href="examples/correction.html">Change the scale of a correction ↗</a><a href="examples/direction.html">Reverse the effect on neighboring predictions ↗</a></div>
+</section>
+</main>
+<footer><span>Multi Dimension Matrix · Paper 2</span><span>The example above switches between two saved outcomes.</span></footer>
+</body>
+</html>

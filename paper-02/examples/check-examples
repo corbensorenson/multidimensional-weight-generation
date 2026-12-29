@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+export LC_ALL=C
+unset CDPATH
+[ "$#" -eq 0 ] || { echo 'Usage: sh check-examples' >&2; exit 2; }
+cd "$(dirname "$0")"
+
+# Bind the whole page, including the script, to the checked edition.
+set -- $(cksum < correction.html)
+[ "$*" = "4019295226 15530" ] || { echo 'The example page has changed.' >&2; exit 1; }
+
+awk '
+function require(ok, message) {
+    if (!ok) { print "FAIL " message; exit 1 }
+}
+function fraction(n,    d, sign) {
+    sign = n < 0 ? "−" : ""
+    if (n < 0) n = -n
+    for (d = 256; d > 1 && n % 2 == 0; d /= 2) n /= 2
+    return sign n (d == 1 ? "" : "/" d)
+}
+/^<div id="result">/ { board = $0 }
+/<strong>\(a,/ { ties = ties $0 }
+END {
+    # Products in units of 1/256. Each row lists taught, row, column, opposite.
+    split("1 2 4", twice_scale)
+    split("189 192 252 256   225 240 240 256   189 252 192 256", expected)
+    split("Taught Row Column Fixed", label)
+    for (k = 1; k <= 3; k++) {
+        c = twice_scale[k] / 2
+        for (target = 0; target < 4; target++) {
+            for (i = 0; i < 4; i++) {
+                r = (int(i / 2) == int(target / 2))
+                s = (i % 2 == target % 2)
+                role = 1 + (1 - s) + 2 * (1 - r)
+                # Simultaneous update, then the same product from unit factors.
+                product = 256 * (c - r/(16*c)) * (1/c - s*c/16)
+                retuned = 256 * (1 - r/(16*c*c)) * (1 - s*c*c/16)
+                want = expected[4*(k-1) + role]
+                require(product == want && retuned == want, "product or rate change")
+                if (target == 0 && c != 1) {
+                    cell = "<small>" label[role] "</small><b>" fraction(product) "</b><span>Δ " fraction(product-256) "</span>"
+                    pos = index(board, cell)
+                    require(pos > 0, "opening grid or signed change")
+                    board = substr(board, pos + length(cell))
+                }
+            }
+        }
+        # Negative controls. Omitting the cross term loses one tick.
+        linear = 256 - 16 * (c*c + 1/(c*c))
+        require(linear + 1 == expected[4*k-3], "missing cross term")
+        # Swapping row and column must be detectable at reciprocal scales.
+        if (c != 1) require(256 - 16*c*c != expected[4*k-2], "swapped neighbors")
+    }
+    a = 1 - 1
+    b = 1
+    require(index(ties, "(a, a, b) → (" a ", " a ", " b ")"), "first pair")
+    require(index(ties, "(a, b, b) → (" a ", " b ", " b ")"), "last pair")
+    print "PASS 12 grids, both rate calculations, both sharing rules and negative controls"
+}' correction.html

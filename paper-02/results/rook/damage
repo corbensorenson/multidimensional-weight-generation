@@ -1,0 +1,18 @@
+# Only called by check inside its disposable directory.
+f=requests.tsv
+sed '2d' "$src/$f" > "$f"
+reject "$f" missing
+sed '2p' "$src/$f" > "$f"
+reject "$f" duplicate
+{ sed -n '1p;3p' "$src/$f"; sed -n '2p;4,$p' "$src/$f"; } > "$f"
+reject "$f" reordered
+sed '2s/center/mid/' "$src/$f" > "$f"
+reject "$f" mislabeled
+sed '2s/98304/98303/' "$src/requests.tsv" > requests.tsv
+reject requests.tsv denominator
+sed '2s/3713/-3713/' "$src/requests.tsv" > requests.tsv
+reject requests.tsv sign
+sed '7s/2990/2989/' "$src/requests.tsv" > requests.tsv
+reject requests.tsv literal-count
+sed '2s/14740/14741/' "$src/parents.tsv" > parents.tsv
+reject parents.tsv bytes

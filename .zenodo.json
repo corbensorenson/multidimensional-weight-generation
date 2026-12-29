@@ -1,8 +1,11 @@
 {
-  "title": "Multidimensional Weight Generation",
+  "title": "Multi Dimension Matrix",
   "upload_type": "software",
-  "version": "1.0.0",
-  "creators": [{ "name": "Sorenson, Corben" }],
+  "creators": [
+    {
+      "name": "Sorenson, Corben"
+    }
+  ],
   "license": "other-open",
   "keywords": [
     "multidimensional representation",
@@ -11,6 +14,6 @@
     "caching",
     "neural networks"
   ],
-  "description": "<p>Code, saved results, browser demos, fitted weights and the manuscript <em>Multidimensional Weight Generation: One Address Rule for Storing, Training and Decoding Neural Network Weights</em>. Paper 1 of the Multi Dimension Matrix series.</p><p>Each connection has an address. One rule decides what a model stores, which weights learn together and which weights can be generated on demand. Handwritten digits and chess are the demonstrations.</p><p>Nobody outside the project has reproduced the results.</p>",
-  "notes": "Licences by material. Apache-2.0: original code, scripts, checks and WebAssembly. CC BY 4.0: paper, figures, documentation, results and fitted chess weights. CC BY-SA 4.0: fitted digit weights in paper-01/digits/weights.bin, paper-01/digits/ordinary.bin, the drawing page and paper-01/digits/seed0.png. Third-party material keeps its own terms. See README.md and paper-01/THIRD-PARTY-NOTICES.md. Please consider citing the paper. Citation is optional, but licence attribution and notice requirements still apply."
+  "description": "<p>Research papers, code and saved evidence on the organization of neural network weights. Paper 1 studies weight generation. Paper 2 studies how a learned grouping changes what a player infers from a new observation. Each numbered folder contains its own paper, methods, checks, examples and citation.</p>",
+  "notes": "Original code is under Apache 2.0. Original papers, guides, results and Paper 1 chess weights are under CC BY 4.0. Paper 1 digit weights, including embedded copies, are under CC BY-SA 4.0. Third-party material keeps its own terms. Consult the README, credits and notices in each paper folder."
 }

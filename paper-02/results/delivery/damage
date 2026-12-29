@@ -1,0 +1,18 @@
+# Only called by check inside its disposable directory.
+f=paired.tsv
+sed '2d' "$src/$f" > "$f"
+reject "$f" missing
+sed '2p' "$src/$f" > "$f"
+reject "$f" duplicate
+{ sed -n '1p;3p' "$src/$f"; sed -n '2p;4,$p' "$src/$f"; } > "$f"
+reject "$f" reordered
+sed '2s/6408/6666/' "$src/$f" > "$f"
+reject "$f" mislabeled
+sed '2s/32/31/' "$src/levels.tsv" > levels.tsv
+reject levels.tsv denominator
+sed '2s/32.03125/-32.03125/' "$src/paired.tsv" > paired.tsv
+reject paired.tsv sign
+sed '2s/43.01745/42.01745/' "$src/limits.tsv" > limits.tsv
+reject limits.tsv interval
+sed '2s/10/9/' "$src/common.tsv" > common.tsv
+reject common.tsv prefix-exposure

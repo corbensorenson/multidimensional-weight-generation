@@ -1,0 +1,48 @@
+#!/bin/sh
+# Verify the saved evidence only. Everything written by this command is temporary.
+set -eu
+export LC_ALL=C
+unset CDPATH
+umask 077
+if [ "$#" -ne 0 ]; then
+    echo "Usage: sh verify" >&2
+    exit 2
+fi
+
+tmp=${TMPDIR:-/tmp}
+case $tmp in /*) ;; *) tmp=$PWD/$tmp ;; esac
+cd "$(dirname "$0")"
+
+verify_hashes() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 -c -
+    elif command -v sha256sum >/dev/null 2>&1; then
+        sha256sum -c -
+    else
+        echo "Orchard needs shasum or sha256sum." >&2
+        return 1
+    fi
+}
+
+verify_hashes >/dev/null <<'HASHES'
+4ee45f7171ff88fbbb8ef45cd17aea9e1de144792918409fd3bb4d698e1637ff  reader.cpp
+c59573119d0940a6c989e851ba13581563e7c2c98fc3f6650731e70caa69aa5c  roster.txt
+5691cb51641717306d956257355844b39127c28772cc40351a0fd53f4ec07835  maps.tsv.gz
+7bf51b89d2abfa014d8fff68b33c5e3a8b5f04ebeae9f41b6b95e5f45d95dfba  players.tsv.gz
+d2972918d0cd3be16f05d7ef08cd422632d21da9e3a1983e4dccd635871da8eb  bounds.tsv
+aedcac3e975c94aaba89064546e08d8b7681f927da3dca2501d713d5cc8ea25c  decisions.tsv
+f827116d6f71b59e64be2646287953fa6d488a0a2aaf2ce50a81a1a7766279d7  live-means.tsv
+1e849c7f257367e603b39f23088f22c283b2363a4e0ccaf0f8785f8719cfb9d4  prefix.tsv
+6a8c1fed290f84134316f02144567abf78a1c2204e307ac4fff3fb7639eb7180  retained.tsv
+8d1da80924f855e47215d0248cd64d048d9cd3d3e95a0e1c5b769fe908a401b0  reversal.tsv
+HASHES
+
+work=$(mktemp -d "$tmp/orchard.XXXXXXXX")
+trap 'rm -rf "$work"' 0
+trap 'exit 1' HUP INT TERM
+export TMPDIR=$work
+"${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off \
+    -Wall -Wextra reader.cpp -o "$work/reader"
+gzip -dc maps.tsv.gz > "$work/maps.tsv"
+gzip -dc players.tsv.gz > "$work/players.tsv"
+"$work/reader" "$work"

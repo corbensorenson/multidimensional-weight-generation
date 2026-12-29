@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+export LC_ALL=C
+case "$#:$*" in 0:|1:--test) ;; *) echo "Use sh check [--test]" >&2; exit 2;; esac
+cd "$(dirname "$0")"
+verify() {
+    if command -v shasum >/dev/null; then shasum -a 256 -c SHA256SUMS
+    else sha256sum -c SHA256SUMS; fi
+}
+verify
+work=$(mktemp -d "${TMPDIR:-/tmp}/saved reader.XXXXXXXX")
+work=$(cd "$work" && pwd)
+trap 'rm -f "$work"/reader "$work"/*.tsv "$work"/actual "$work"/err "$work"/SHA256SUMS "$work"/README.md "$work"/expected.txt "$work"/table.hpp "$work"/read.cpp "$work"/check "$work"/damage; rmdir "$work"' EXIT
+"${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off -Wall -Wextra read.cpp -o "$work/reader"
+"$work/reader" > "$work/actual"
+cmp expected.txt "$work/actual"
+cat "$work/actual"
+if [ "$#" = 1 ];then
+    cp *.tsv README.md expected.txt table.hpp read.cpp check damage SHA256SUMS "$work/"
+    src=$PWD
+    cd "$work"
+    reject() {
+        test -s "$1"
+        if verify >err 2>&1;then echo "Checksum accepted $2" >&2;exit 1;fi
+        if ./reader >actual 2>err;then echo "Reader accepted $2" >&2;exit 1;fi
+        grep -q '^Rejected:' err
+        echo "Rejected $2 (checksum and reader)"
+        cp "$src/$1" "$1"
+    }
+    . ./damage
+    verify >/dev/null
+    ./reader >actual
+    cmp expected.txt actual
+    echo "Clean copy restored"
+fi

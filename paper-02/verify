@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+unset CDPATH
+export LC_ALL=C OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+umask 077
+[ "$#" -eq 0 ] || { echo "Usage: sh ${0##*/}" >&2; exit 2; }
+case ${TMPDIR:-/tmp} in /*) ;; *) TMPDIR=$PWD/$TMPDIR; export TMPDIR ;; esac
+cd "$(dirname "$0")"
+(
+    cd results
+    if command -v shasum >/dev/null 2>&1; then
+        hashes() { shasum -a 256 -c "$1"; }
+    elif command -v sha256sum >/dev/null 2>&1; then
+        hashes() { sha256sum -c "$1"; }
+    else
+        echo "Install shasum or sha256sum before checking this folder." >&2
+        exit 1
+    fi
+    echo 'ce451430213bdcd5cace3db45c71c29b04554a4d3d0d5395ee4771a2d890c1f1  SHA256SUMS' | hashes - >/dev/null
+    hashes SHA256SUMS >/dev/null
+)
+for reader in orchard calibration instruments delivery rook digits; do
+    printf '\nChecking %s\n' "$reader"
+    case "$reader" in
+        orchard|calibration|instruments) sh "results/$reader/verify" ;;
+        *) sh "results/$reader/check" ;;
+    esac
+done
+echo "PASS  All six saved-result checks completed."

@@ -1,0 +1,14 @@
+98,304 signed requests. A dash means the write outcome was not reported.
+family method reachable added lost same_write failed_write
+base original 6353 0 0 6353 0
+free center 7426 3171 2098 - -
+free greedy 8085 2048 316 - -
+guarded center 7645 1292 0 2262 4091
+guarded random 7711 1358 0 2070 4283
+guarded preserve 8051 1698 0 2990 3363
+guarded literal 6659 306 0 6353 0
+Coverage vs stronger simple guard: 4.41% (need 8097 requests), miss
+Literal guard growth: 4.82% (need 6989 requests), miss
+Five guarded-study records: 14740 bytes each, same recorded expansion digest.
+Separate one-request record: 7 bytes, 14747 including base, excluding code.
+Reported successes 98304, corrupt records rejected 98304.

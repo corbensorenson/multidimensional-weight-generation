@@ -60,6 +60,10 @@ END {
   m("## Licences and citation")
   m("")
   m("See each paper’s README for citation and file-level terms. Paper 1 uses [Apache 2.0](LICENSE) for original code, [CC BY 4.0](LICENSE-CC-BY-4.0) for the manuscript, documentation, results and chess weights, and [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0) for fitted digit weights. [Third-party terms](paper-01/THIRD-PARTY-NOTICES.md) apply separately. Please consider citing the paper you use.")
+  if (title[2] && id[2]=="paper-02" && status[2]=="Published") {
+    m("")
+    m("Paper 2 covers original code under [Apache 2.0](paper-02/LICENSE) and original text, figures and results under [CC BY 4.0](paper-02/LICENSE-CC-BY-4.0). See [credits](paper-02/CREDITS.md) and [third-party terms](paper-02/THIRD-PARTY-NOTICES.md).")
+  }
   if(draft) {m("");m("Distribution terms for any private drafts are pending.")}
   m("")
   m("[Report a reproduction](CONTRIBUTING.md) · [Add a paper](tools/README.md)")

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="530" viewBox="0 0 400 530" role="img" aria-labelledby="b-title b-desc" font-family="Libertinus Serif">
+<title id="b-title">What survives a rewrite?</title>
+<desc id="b-desc">Two studies used the same original. Midpoint and greedy were unguarded in the earlier study. The later study compared four guarded rewrites with the original. Every Rook file uses 14,740 bytes for the same 98,700 expanded bytes. Of 98,304 isolated requests, 6,353 work from the original. Greedy reaches 8,085 but loses 316 originals. Guarded search reaches 8,051 without losing any, although only 2,990 old instructions still work. The study reported a seven-byte exception plus decoder on a verified writable expansion.</desc>
+<rect x="0" y="0" width="400" height="530" fill="#FFFFFF"/>
+<g id="rook" transform="translate(0 0)">
+<rect x="16" y="15" width="24" height="23" fill="#122C3A"/>
+<text x="28" y="32" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">B</text>
+<text x="49" y="32" font-size="14" fill="#00665D" font-weight="700">ROOK  /  ONE FACTOR WRITE</text>
+<text x="16" y="67" font-size="23" fill="#122C3A" font-weight="700">What survives a rewrite?</text>
+<text x="16" y="91" font-size="15" fill="#122C3A">14,740 bytes each → 98,700 identical bytes.</text>
+<text x="16" y="114" font-size="14.5" fill="#122C3A" font-weight="700">One weight, ±1 tick. 49,152 × 2 = 98,304 requests.</text>
+<g id="one-write-counts" transform="translate(0 0)">
+<path d="M16 132 L384 132" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<text x="16" y="155" font-size="14" fill="#425967" font-weight="700">Study and method</text>
+<text x="222" y="155" font-size="14" fill="#425967" font-weight="700" text-anchor="end">Reachable</text>
+<text x="292" y="155" font-size="14" fill="#425967" font-weight="700" text-anchor="end">Lost</text>
+<text x="383" y="155" font-size="14" fill="#425967" font-weight="700" text-anchor="end">Still valid</text>
+<path d="M16 164 L384 164" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<text x="16" y="183" font-size="15" fill="#122C3A">II · Original</text>
+<text x="222" y="183" font-size="16" fill="#122C3A" text-anchor="end">6,353</text>
+<text x="292" y="183" font-size="16" fill="#122C3A" text-anchor="end">0</text>
+<text x="383" y="183" font-size="16" fill="#122C3A" text-anchor="end">6,353</text>
+<text x="16" y="208" font-size="15" fill="#122C3A">I · Midpoint</text>
+<text x="222" y="208" font-size="16" fill="#122C3A" text-anchor="end">7,426</text>
+<text x="292" y="208" font-size="16" fill="#913C21" font-weight="700" text-anchor="end">2,098</text>
+<text x="383" y="208" font-size="16" fill="#122C3A" text-anchor="end">—</text>
+<text x="16" y="233" font-size="15" fill="#122C3A">I · Greedy</text>
+<text x="222" y="233" font-size="16" fill="#122C3A" text-anchor="end">8,085</text>
+<text x="292" y="233" font-size="16" fill="#913C21" font-weight="700" text-anchor="end">316</text>
+<text x="383" y="233" font-size="16" fill="#122C3A" text-anchor="end">—</text>
+<path d="M16 240 L384 240" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<text x="16" y="258" font-size="15" fill="#122C3A">II · Guarded midpoint</text>
+<text x="222" y="258" font-size="16" fill="#122C3A" text-anchor="end">7,645</text>
+<text x="292" y="258" font-size="16" fill="#122C3A" text-anchor="end">0</text>
+<text x="383" y="258" font-size="16" fill="#122C3A" text-anchor="end">2,262</text>
+<text x="16" y="283" font-size="15" fill="#122C3A">II · Guarded random</text>
+<text x="222" y="283" font-size="16" fill="#122C3A" text-anchor="end">7,711</text>
+<text x="292" y="283" font-size="16" fill="#122C3A" text-anchor="end">0</text>
+<text x="383" y="283" font-size="16" fill="#122C3A" text-anchor="end">2,070</text>
+<rect x="12" y="290" width="376" height="25" fill="#E3F2EE"/>
+<text x="16" y="308" font-size="15" fill="#00665D" font-weight="700">II · Guarded search</text>
+<text x="222" y="308" font-size="16" fill="#00665D" font-weight="700" text-anchor="end">8,051</text>
+<text x="292" y="308" font-size="16" fill="#122C3A" font-weight="700" text-anchor="end">0</text>
+<text x="383" y="308" font-size="16" fill="#122C3A" font-weight="700" text-anchor="end">2,990</text>
+<text x="16" y="333" font-size="15" fill="#122C3A">II · Keep instructions</text>
+<text x="222" y="333" font-size="16" fill="#122C3A" text-anchor="end">6,659</text>
+<text x="292" y="333" font-size="16" fill="#122C3A" text-anchor="end">0</text>
+<text x="383" y="333" font-size="16" fill="#122C3A" text-anchor="end">6,353</text>
+<path d="M16 342 L384 342" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+</g>
+<text x="16" y="363" font-size="15" fill="#122C3A">Lost refers to old requests. Still valid refers to</text>
+<text x="16" y="383" font-size="15" fill="#122C3A">old instructions. A dash means unreported.</text>
+<text x="16" y="412" font-size="16" fill="#122C3A" font-weight="700">Guarded search kept all 6,353 old requests.</text>
+<rect x="16" y="423" width="173.197" height="13" fill="#00665D"/>
+<rect x="189.197" y="423" width="194.803" height="13" fill="#FFFFFF" stroke="#122C3A" stroke-width="1.4"/>
+<text x="16" y="456" font-size="15" fill="#00665D" font-weight="700">2,990 writes work</text>
+<text x="384" y="456" font-size="15" fill="#122C3A" font-weight="700" text-anchor="end">3,363 must change</text>
+<path d="M16 471 L384 471" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<text x="16" y="493" font-size="15" fill="#122C3A">Reported on verified writable expansion</text>
+<text x="16" y="513" font-size="15" fill="#122C3A" font-weight="700">7 bytes + decoder for any one request.</text>
+</g>
+</svg>

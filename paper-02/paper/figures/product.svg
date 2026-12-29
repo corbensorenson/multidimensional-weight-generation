@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="530" viewBox="0 0 400 530" role="img" aria-labelledby="a-title a-desc" font-family="Libertinus Serif">
+<title id="a-title">Which neighbor moves more?</title>
+<desc id="a-desc">For w = u × v, all four weights start at one. Only entry 11 enters the loss. With s = 1/16, both settings change 11 by −67/256 and leave 22 fixed. At c = 1/2 the row neighbor changes by −1/4 and the column neighbor by −1/64. At c = 2 these changes swap.</desc>
+<rect x="0" y="0" width="400" height="530" fill="#FFFFFF"/>
+<g id="product" transform="translate(0 0)">
+<rect x="16" y="15" width="24" height="23" fill="#122C3A"/>
+<text x="28" y="32" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">A</text>
+<text x="49" y="32" font-size="14" fill="#00665D" font-weight="700">ONE GRADIENT STEP</text>
+<text x="16" y="67" font-size="23" fill="#122C3A" font-weight="700">Which neighbor moves more?</text>
+<text x="16" y="91" font-size="15" fill="#122C3A">Each weight is a row factor u × a column factor v.</text>
+<path d="M200 110 L200 249" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<g id="half-scale" transform="translate(17 0)">
+<text x="84" y="122" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">c = 1/2</text>
+<text x="74" y="148" font-size="15" fill="#425967" font-weight="700" text-anchor="middle">v₁ = 2</text>
+<text x="38" y="177" font-size="14" fill="#425967" font-weight="700" text-anchor="end">u₁ = ½</text>
+<rect x="44" y="154" width="60" height="34" fill="#122C3A" stroke="#122C3A" stroke-width="1"/>
+<text x="74" y="177" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<rect x="3" y="296" width="80" height="49" fill="#122C3A" stroke="#122C3A" stroke-width="1"/>
+<text x="43" y="313" font-size="13" fill="#FFFFFF" text-anchor="middle">taught · 11</text>
+<text x="43" y="335" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="middle">−67/256</text>
+<rect x="106" y="154" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="136" y="177" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="86" y="296" width="80" height="49" fill="#E3F2EE" stroke="#00665D" stroke-width="2"/>
+<text x="126" y="313" font-size="13" fill="#00665D" font-weight="700" text-anchor="middle">shares u₁</text>
+<text x="126" y="335" font-size="18" fill="#00665D" font-weight="700" text-anchor="middle">−1/4</text>
+<text x="136" y="148" font-size="15" fill="#425967" font-weight="700" text-anchor="middle">v₂ = 2</text>
+<text x="38" y="213" font-size="14" fill="#425967" font-weight="700" text-anchor="end">u₂ = ½</text>
+<rect x="44" y="190" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="74" y="213" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="3" y="348" width="80" height="49" fill="#FFFFFF" stroke="#425967" stroke-width="1"/>
+<text x="43" y="365" font-size="13" fill="#425967" text-anchor="middle">shares v₁</text>
+<text x="43" y="387" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">−1/64</text>
+<rect x="106" y="190" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="136" y="213" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="86" y="348" width="80" height="49" fill="#FFFFFF" stroke="#425967" stroke-width="1"/>
+<text x="126" y="365" font-size="13" fill="#425967" text-anchor="middle">neither</text>
+<text x="126" y="387" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">0</text>
+<path d="M84 232 L84 248" stroke="#425967" stroke-width="2" fill="none"/>
+<path d="M79 243l5 6 5-6" fill="none" stroke="#425967" stroke-width="2"/>
+</g>
+<g id="double-scale" transform="translate(214 0)">
+<text x="84" y="122" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">c = 2</text>
+<text x="74" y="148" font-size="15" fill="#425967" font-weight="700" text-anchor="middle">v₁ = ½</text>
+<text x="38" y="177" font-size="14" fill="#425967" font-weight="700" text-anchor="end">u₁ = 2</text>
+<rect x="44" y="154" width="60" height="34" fill="#122C3A" stroke="#122C3A" stroke-width="1"/>
+<text x="74" y="177" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<rect x="3" y="296" width="80" height="49" fill="#122C3A" stroke="#122C3A" stroke-width="1"/>
+<text x="43" y="313" font-size="13" fill="#FFFFFF" text-anchor="middle">taught · 11</text>
+<text x="43" y="335" font-size="18" fill="#FFFFFF" font-weight="700" text-anchor="middle">−67/256</text>
+<rect x="106" y="154" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="136" y="177" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="86" y="296" width="80" height="49" fill="#FFFFFF" stroke="#425967" stroke-width="1"/>
+<text x="126" y="313" font-size="13" fill="#425967" text-anchor="middle">shares u₁</text>
+<text x="126" y="335" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">−1/64</text>
+<text x="136" y="148" font-size="15" fill="#425967" font-weight="700" text-anchor="middle">v₂ = ½</text>
+<text x="38" y="213" font-size="14" fill="#425967" font-weight="700" text-anchor="end">u₂ = 2</text>
+<rect x="44" y="190" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="74" y="213" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="3" y="348" width="80" height="49" fill="#E3F2EE" stroke="#00665D" stroke-width="2"/>
+<text x="43" y="365" font-size="13" fill="#00665D" font-weight="700" text-anchor="middle">shares v₁</text>
+<text x="43" y="387" font-size="18" fill="#00665D" font-weight="700" text-anchor="middle">−1/4</text>
+<rect x="106" y="190" width="60" height="34" fill="#FFFFFF" stroke="#122C3A" stroke-width="1"/>
+<text x="136" y="213" font-size="20" fill="#122C3A" font-weight="700" text-anchor="middle">1</text>
+<rect x="86" y="348" width="80" height="49" fill="#FFFFFF" stroke="#425967" stroke-width="1"/>
+<text x="126" y="365" font-size="13" fill="#425967" text-anchor="middle">neither</text>
+<text x="126" y="387" font-size="18" fill="#122C3A" font-weight="700" text-anchor="middle">0</text>
+<path d="M84 232 L84 248" stroke="#425967" stroke-width="2" fill="none"/>
+<path d="M79 243l5 6 5-6" fill="none" stroke="#425967" stroke-width="2"/>
+</g>
+<text x="200" y="274" font-size="16" fill="#122C3A" font-weight="700" text-anchor="middle">Signed changes when only entry 11 is taught</text>
+<path d="M16 412 L384 412" stroke="#B8C8CD" stroke-width="1" fill="none"/>
+<text x="16" y="436" font-size="16" fill="#122C3A" font-weight="700">One simultaneous step with s = ηg = 1/16</text>
+<text x="16" y="460" font-size="15" fill="#122C3A">At 11 the linear term is −68/256 in both grids.</text>
+<text x="16" y="481" font-size="15" fill="#122C3A">The product adds s² = 1/256 to that change.</text>
+<text x="16" y="510" font-size="15" fill="#00665D" font-weight="700">The larger neighbor change switches axes.</text>
+</g>
+</svg>

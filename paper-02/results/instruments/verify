@@ -1,0 +1,31 @@
+#!/bin/sh
+# Saved arithmetic only. The manifest excludes this trust anchor.
+set -eu
+test $# -eq 0 || exit 2
+umask 077
+unset CDPATH
+export LC_ALL=C
+base=${TMPDIR:-/tmp}
+case "$base" in /*) ;; *) base="$PWD/$base";; esac
+cd "$(dirname "$0")"
+for f in verify SHA256SUMS read.cpp units.tsv comparisons.tsv README.md SCHEMA.md; do
+    test -f "$f" && test ! -L "$f" || exit 1
+done
+check() {
+    if command -v sha256sum >/dev/null; then sha256sum -c "$@"
+    else shasum -a 256 -c "$@"; fi
+}
+echo 'f3a9dbb462d119f63e22a9493de46684ccebc72419a008c0fd7b4bc138bd5320  SHA256SUMS' | check - >/dev/null
+check SHA256SUMS >/dev/null
+tmp=$(mktemp -d "$base/calibration.XXXXXXXX")
+trap 'rm -rf "$tmp"' 0
+trap 'exit 1' HUP INT TERM
+export TMPDIR=$tmp
+"${CXX:-c++}" -std=c++17 -O3 -fno-fast-math -ffp-contract=off -Wall -Wextra -Werror read.cpp -o "$tmp/read"
+"$tmp/read" > "$tmp/table"
+cmp comparisons.tsv "$tmp/table"
+awk -F '\t' '
+$2==0 && $3==32 && $4=="map_Z" {printf "Stationary %s: PZ minus HZ %.6f, adjusted lower %.6f\n",$1,$9,$17}
+$2==0 && $4=="primary" {printf "Service %s: reduction %.2f%%, %d/%d improved\n",$1,$9,$10,$6}
+$2==0 && $4=="worst" {printf "Worst-group upper %.5f (limit 0.05)\n",$18}
+END{if(NR!=89)exit 1;print "Verified 13888 saved fields and 88 contrasts. Service failed."}' "$tmp/table"

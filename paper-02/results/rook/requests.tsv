@@ -1,0 +1,8 @@
+family	method	requests	negative	positive	added	lost	exact	noop	wrong	collateral
+free	center	98304	3713	3713	3171	2098	-	-	-	-
+free	greedy	98304	4083	4002	2048	316	-	-	-	-
+guarded	original	98304	3199	3154	0	0	6353	0	0	0
+guarded	center	98304	3828	3817	1292	0	2262	3222	230	639
+guarded	random	98304	3891	3820	1358	0	2070	2727	407	1149
+guarded	preserve	98304	4062	3989	1698	0	2990	2442	290	631
+guarded	literal	98304	3349	3310	306	0	6353	0	0	0

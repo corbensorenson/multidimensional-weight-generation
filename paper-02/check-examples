@@ -1,0 +1,45 @@
+#!/bin/sh
+set -eu
+unset CDPATH
+export LC_ALL=C OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+umask 077
+[ "$#" -eq 0 ] || { echo "Usage: sh ${0##*/}" >&2; exit 2; }
+case ${TMPDIR:-/tmp} in /*) ;; *) TMPDIR=$PWD/$TMPDIR; export TMPDIR ;; esac
+cd "$(dirname "$0")"
+(
+    cd examples
+    if command -v shasum >/dev/null 2>&1; then
+        hashes() { shasum -a 256 -c "$1"; }
+    elif command -v sha256sum >/dev/null 2>&1; then
+        hashes() { sha256sum -c "$1"; }
+    else
+        echo "Install shasum or sha256sum before checking this folder." >&2
+        exit 1
+    fi
+    echo 'f41daf87aac32f71178cb589d05805d947380209d24d910c3bae2b6eea735429  SHA256SUMS' | hashes - >/dev/null
+    hashes SHA256SUMS >/dev/null
+)
+cd examples
+set -- $(cksum <direction.html)
+test "$*" = "3474593063 9795"
+set -- $(cksum <direction.svg)
+test "$*" = "290772309 3686"
+# Recompute the kernel at the center and the two signed side angles.
+awk '
+function dot(x) { return 3 + 5 * (cos(x) + cos(2*x) + cos(3*x)) }
+function close_to(x,y) { return (x-y)^2 < 1e-20 }
+BEGIN {
+    t = atan2(0,-1)/3
+    c = dot(0)
+    d = 17*c + .055
+    if (!close_to(c,18) || !close_to(d,306.055)) exit 1
+    for (i=1; i<=2; i++) {
+        left = dot(-i*t)
+        right = dot((3-i)*t)
+        if (!close_to(left, i==1 ? -2 : 3) || !close_to(right, i==1 ? 3 : -2)) exit 1
+        if (!close_to(left+right,1) || !close_to(left*left+right*right,13)) exit 1
+    }
+    print "PASS  Direction example, print figure and signed corrections."
+}'
+sh check-examples
+exec sh player/check-examples

@@ -1,25 +1,12 @@
 cff-version: 1.2.0
 message: >-
-  Please consider citing the accompanying manuscript. Citation is optional.
-  Apache-2.0 covers original code. CC BY-SA 4.0 covers fitted digit weights.
-  CC BY 4.0 covers the manuscript, other original content and fitted chess
-  weights. See the README for file scope and third-party exceptions.
-version: "1.0.0"
-repository-code: "https://github.com/corbensorenson/multidimensional-weight-generation"
-# CFF 1.2 interprets a list as alternatives. Here the IDs identify
-# different parts of the repository. See the README for the scope of each.
-license:
-  - Apache-2.0
-  - CC-BY-4.0
-  - CC-BY-SA-4.0
-title: "Multidimensional Weight Generation"
+  Please consider citing the paper you use. Citation is optional.
+  Each paper folder has its own CITATION.cff, terms and credits.
+  Apache-2.0 covers original code, CC BY 4.0 covers original papers,
+  guides and results, and CC BY-SA 4.0 applies to Paper 1's digit weights.
+  See each README for the file scope and third-party exceptions.
+title: "Multi Dimension Matrix"
 authors:
   - family-names: "Sorenson"
     given-names: "Corben"
-preferred-citation:
-  type: unpublished
-  license: CC-BY-4.0
-  title: "Multidimensional Weight Generation — One Address Rule for Storing, Training and Decoding Neural Network Weights"
-  authors:
-    - family-names: "Sorenson"
-      given-names: "Corben"
+repository-code: "https://github.com/corbensorenson/multidimensional-weight-generation"

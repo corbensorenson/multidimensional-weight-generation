@@ -1,2 +1,3 @@
 id	title	summary	status
 paper-01	Multidimensional Weight Generation	How can a small set of trained values generate a much larger table of weights? See how sharing affects digit recognition and how a chess engine trades memory for computation.	Published
+paper-02	How far should one observation travel?	Two players see the same 16 choices and outcomes. What can a grouping learned in earlier games tell them about cues they have yet to try?	Published

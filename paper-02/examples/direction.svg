@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+<title id="title">One correction, two directions</title>
+<desc id="desc">Previous predictions are zero. Divide every displayed change by 306.055. At physical angles minus pi over two, zero and plus pi over two, the plus map gives minus 2, plus 18, plus 3. The minus map gives plus 3, plus 18, minus 2. Only the origin was taught.</desc>
+<style>
+text{font-family:Helvetica,Arial,sans-serif;fill:#172f3e;font-size:23px}
+.heading{font-family:Georgia,serif;font-size:40px;font-weight:bold}
+.label{font-weight:bold;font-size:26px}.val{font-weight:bold;font-size:27px}
+.teach{fill:#17354a}.up{fill:#006b60}.down{fill:#a63b1b}
+.tick{font-size:20px;fill:#445b65}.small{font-size:21px}.origin{fill:white;stroke:#172f3e;stroke-width:3}
+</style>
+<rect width="1200" height="610" fill="white"/>
+<text x="24" y="47" class="heading">One correction, two directions</text>
+<text x="24" y="85">All predictions start at zero. Teach +1 at the center. Divide every plotted value by 306.055.</text>
+<path d="M24 107H1176 M24 489H1176" stroke="#819599" stroke-width="2"/>
+<path d="M600 126V467" stroke="#afbdc0"/>
+<g text-anchor="middle">
+<text x="300" y="148" class="label">Plus map</text>
+<text x="900" y="148" class="label">Minus map</text>
+</g>
+<g stroke="#b2c2c3" stroke-dasharray="4 5" fill="none">
+<path d="M72 206H568 M72 356H568 M72 406H568"/>
+<path d="M672 206H1168 M672 356H1168 M672 406H1168"/>
+</g>
+<path d="M72 386H568 M672 386H1168" stroke="#536977" stroke-width="2"/>
+<g text-anchor="end">
+<text class="tick" x="60" y="213">+18</text><text class="tick" x="60" y="363">+3</text><text class="tick" x="60" y="392">0</text><text class="tick" x="60" y="415">−2</text>
+<text class="tick" x="660" y="213">+18</text><text class="tick" x="660" y="363">+3</text><text class="tick" x="660" y="392">0</text><text class="tick" x="660" y="415">−2</text>
+</g>
+<g id="plus" text-anchor="middle">
+<path class="down" d="M151 386h8v8h7l-11 12-11-12h7z"/>
+<path class="teach" d="M315 386V223h-9l14-17 14 17h-9v163z"/>
+<path class="up" d="M481 386v-17h-8l12-13 12 13h-8v17z"/>
+<circle class="origin" cx="155" cy="386" r="5"/><circle class="origin" cx="320" cy="386" r="5"/><circle class="origin" cx="485" cy="386" r="5"/>
+<text class="down val" x="193" y="418">−2</text><text class="val" x="320" y="193">+18</text><text class="up val" x="485" y="342">+3</text>
+<text x="155" y="462">−π/2</text><text x="320" y="462" font-weight="bold">0 · taught</text><text x="485" y="462">+π/2</text>
+</g>
+<g id="minus" text-anchor="middle">
+<path class="up" d="M751 386v-17h-8l12-13 12 13h-8v17z"/>
+<path class="teach" d="M915 386V223h-9l14-17 14 17h-9v163z"/>
+<path class="down" d="M1081 386h8v8h7l-11 12-11-12h7z"/>
+<circle class="origin" cx="755" cy="386" r="5"/><circle class="origin" cx="920" cy="386" r="5"/><circle class="origin" cx="1085" cy="386" r="5"/>
+<text class="up val" x="755" y="342">+3</text><text class="val" x="920" y="193">+18</text><text class="down val" x="1123" y="418">−2</text>
+<text x="755" y="462">−π/2</text><text x="920" y="462" font-weight="bold">0 · taught</text><text x="1085" y="462">+π/2</text>
+</g>
+<text x="24" y="527" class="small">Horizontal positions show physical angle a, with b = 0. Circles mark the predictions before feedback.</text>
+<text x="24" y="565" class="small">Both maps give the same center change. In plotted units, the other two changes sum to 1 and their squares sum to 13.</text>
+<text x="24" y="595" class="small">Exact example with 16 previous zero readings at the center and two supplied coordinate maps.</text>
+</svg>

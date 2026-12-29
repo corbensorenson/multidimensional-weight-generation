@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: >-
+  If you use this chapter, please consider citing Corben Sorenson,
+  How far should one observation travel?, Multi Dimension Matrix,
+  Paper 2, version 1.0.0, December 2026. Scholarly citation is optional.
+  Original code and original written material have different licences.
+  See CREDITS.md for the scope of each.
+title: "How far should one observation travel?"
+version: "1.0.0"
+date-released: "2026-12-29"
+authors:
+  - family-names: "Sorenson"
+    given-names: "Corben"
+repository-code: "https://github.com/corbensorenson/multidimensional-weight-generation"
+# Keep the two material-specific grants separate. A CFF list can imply alternatives.
+preferred-citation:
+  type: unpublished
+  title: "How far should one observation travel?"
+  authors:
+    - family-names: "Sorenson"
+      given-names: "Corben"
+  license: CC-BY-4.0

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One correction, two directions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f3e;background:#f5f4ee;font:17px/1.52 system-ui,sans-serif}
+main{max-width:1090px;margin:auto;padding:clamp(16px,4vw,52px)}
+header{border-top:3px solid #17354a;padding:18px 0 24px}
+h1,h2,p,figure{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.08}
+h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:normal;letter-spacing:-.035em;margin:8px 0 14px}
+h2{font-size:1.55rem;margin-bottom:12px}
+.eyebrow{font:700 .76rem/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#00685c}
+header p{max-width:73ch}figure{background:white;border:1px solid #c1ceca;padding:clamp(12px,2.6vw,28px)}
+.tools,.choices,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools{justify-content:space-between;gap:12px}
+button,label{font:bold .95rem/1.25 system-ui,sans-serif;border-radius:7px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #80959a;color:inherit;background:white;padding:8px 16px}
+button:hover,label:hover{background:#f2f6f7}
+label{gap:6px}
+input{margin:0;accent-color:#006b60;width:16px;height:16px}
+label:has(:checked){color:#00594f;border-color:#006b60;background:#e6f4ef}
+button:focus-visible,label:focus-within{outline:3px solid #bb5c12;outline-offset:3px}
+#toggle{background:#17354a;color:white;border-color:#17354a;min-width:164px}
+#toggle:hover{background:#244e64}
+#status{margin:16px 0 0;font-size:.97rem;min-height:1.7em}
+.scale{color:#425c66;font-size:.9rem;margin:12px 0;padding-top:11px;border-top:1px solid #d6e0de}
+.plot{--unit:clamp(9px,1.25vw,13px);position:relative;height:calc(26 * var(--unit) + 54px);margin:0 0 0 36px;display:grid;grid-template-columns:repeat(3,1fr);font-variant-numeric:tabular-nums}
+.rule{position:absolute;top:calc((21 - var(--y)) * var(--unit));width:100%;border-top:1px dashed #b4c7c7}
+.rule.zero{border-top:2px solid #546c77}
+.rule span{position:absolute;transform:translateY(-55%);right:calc(100% + 6px);font-size:.82rem;color:#425c66}
+.point{position:relative;text-align:center;color:#17354a;--n:0}
+.point:after{content:"";position:absolute;top:calc(21 * var(--unit) + 1px);left:50%;width:9px;height:9px;transform:translate(-50%,-50%);border:2px solid #17354a;background:white;border-radius:50%}
+.stem{position:absolute;top:calc((21 - var(--n)) * var(--unit));left:calc(50% - 11px);width:22px;height:calc(var(--n) * var(--unit));background:currentColor;clip-path:polygon(50% 0,100% 12px,68% 12px,68% 100%,32% 100%,32% 12px,0 12px)}
+.point.up{color:#006b60}.point.down{color:#a63b1b}
+.down .stem{top:calc(21 * var(--unit));height:calc(-1 * var(--n) * var(--unit));transform:rotate(180deg)}
+.value{font-size:1.35rem;line-height:1;position:absolute;top:calc((21 - var(--n)) * var(--unit) - 26px);left:0;right:0}
+.down .value{top:calc((21 - var(--n)) * var(--unit) + 4px)}
+.where{display:block;color:#17354a;position:absolute;left:0;right:0;top:calc(26 * var(--unit));font-size:1.12rem;line-height:1.3}
+.where small{display:block;font-size:.84rem;font-weight:500;color:#425c66}
+figcaption{margin-top:12px;background:#eef4f3;padding:12px 14px;font-size:.94rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #c0cece;padding:6px 4px;text-align:center}
+th:first-child{text-align:left}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:28px 0 14px}
+.notes p+p{margin-top:10px}
+details{border-top:1px solid #a0b3b5;margin-top:15px;padding:14px 0;font-size:.96rem}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:10px;max-width:80ch}
+.eq{font-family:Georgia,serif;font-size:1.12rem}
+[hidden]{display:none!important}
+@media(max-width:680px){
+.notes{grid-template-columns:1fr;gap:22px}header{padding:14px 0}body{font-size:16px}
+.tools>*{width:100%}.choices label,.actions button{flex:1;padding:6px;font-size:.88rem}
+#toggle{flex:2;min-width:0}.where small{font-size:.76rem}#status{min-height:3.1em}
+td,th{font-size:.87rem}.scale{font-size:.83rem}
+}
+@media print{
+@page{margin:16mm}body{background:white;color:black;font-size:11pt}main{padding:0}h1{font-size:26pt}
+#live{display:none!important}#fallback[hidden]{display:block!important}
+header,figure,.notes{break-inside:avoid}.notes{grid-template-columns:1fr 1fr}details{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">Geometry of an update &nbsp; / &nbsp; Exact example</p>
+<h1>One correction, two directions</h1>
+<p>Imagine a dial. We correct its reading at the center. Which way should the predictions a quarter turn to either side move?</p>
+</header>
+<figure aria-label="Effect of one center reading">
+<section id="live" hidden>
+<div class="tools">
+<div class="choices" role="radiogroup" aria-label="Coordinate map">
+<label><input type="radio" name="map" value="plus" checked>Plus map</label>
+<label><input type="radio" name="map" value="minus">Minus map</label>
+</div>
+<div class="actions">
+<button id="toggle">Show before</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<p id="status" aria-live="polite" aria-atomic="true"></p>
+<p class="scale">Prediction × 306.055 &nbsp; · &nbsp; Circles mark the original zeros.</p>
+<div class="plot" aria-hidden="true">
+<div class="rule" style="--y:18"><span>+18</span></div>
+<div class="rule" style="--y:3"><span>+3</span></div>
+<div class="rule zero" style="--y:0"><span>0</span></div>
+<div class="rule" style="--y:-2"><span>−2</span></div>
+<div class="point"><i class="stem"></i><b class="value"></b><b class="where">−π/2<small>Left</small></b></div>
+<div class="point"><i class="stem"></i><b class="value"></b><b class="where">0<small>Taught</small></b></div>
+<div class="point"><i class="stem"></i><b class="value"></b><b class="where">+π/2<small>Right</small></b></div>
+</div>
+</section>
+<section id="fallback">
+<h2>One reading of +1 at the center</h2>
+<p class="scale">All entries show prediction × 306.055. Arrows give the change from zero.</p>
+<table>
+<thead><tr><th scope="col">Map</th><th scope="col">−π/2</th><th scope="col">0</th><th scope="col">+π/2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Before either</th><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Plus</th><td>↓ −2</td><td>↑ +18</td><td>↑ +3</td></tr>
+<tr><th scope="row">Minus</th><td>↑ +3</td><td>↑ +18</td><td>↓ −2</td></tr>
+</tbody>
+</table>
+</section>
+<figcaption>We supplied both maps and started with 16 zero readings at the center. Only the center gets feedback. The physical angle <i>a</i> stays fixed at each position, with <i>b</i> = 0. Divide the plotted numbers by <b>306.055</b> to recover the predictions.</figcaption>
+</figure>
+<div class="notes">
+<section><h2>What stays the same?</h2>
+<p>Both maps move the center by <b>18 / 306.055</b>. In plotted units, the two side changes add to <b>1</b> and their squares add to <b>13</b>. The same amount of movement goes to different places.</p></section>
+<section><h2>Why a single rate fails</h2>
+<p>Rescaling the plus map to keep the center at +18 forces a multiplier of 1. That leaves the right side at +3. The minus map sends it to −2.</p>
+<p>An ordinary kernel that uses the same coordinates and accounts for earlier readings reproduces each answer exactly.</p></section>
+</div>
+<details>
+<summary>Check the arithmetic</summary>
+<p>We supplied both coordinate maps. Sixteen previous readings at the center were zero. Repeating one position keeps the algebra simple. Then we add one reading of +1. Every reading has weight one.</p>
+<p class="eq">u = a ± (π/6)(cos b − cos a), &nbsp; v = b</p>
+<p>The plus map puts the left and right positions at −π/3 and 2π/3 internally. The minus map puts them at −2π/3 and π/3. The origin is unchanged.</p>
+<p>One constant and 17 sine/cosine pairs make 35 coordinates. At b = 0 their dot product with the center is <span class="eq">3 + 5(cos u + cos 2u + cos 3u)</span>. This equals 18 at zero, −2 at ±π/3 and 3 at ±2π/3.</p>
+<p>Ridge regression penalizes every coefficient, including the constant, with a sum penalty of 0.055. The common denominator is 17 × 18 + 0.055 = 306.055.</p>
+<p>This construction shows how coordinates can direct a correction. It gives no evidence about which map is better or whether a learner could discover it.</p>
+</details>
+</main>
+<script>
+'use strict';
+const one = sel => document.querySelector(sel);
+const nodes = Array.from(document.querySelectorAll('.point'));
+const choices = Array.from(document.querySelectorAll('input[name=map]'));
+let revealed = true;
+function draw(){
+ const plus = choices[0].checked;
+ const d = !revealed ? [0,0,0] : plus ? [-2,18,3] : [3,18,-2];
+ const signed = x => x<0?'−'+(-x):x>0?'+'+x:'0';
+ nodes.forEach((p,i)=>{
+  p.className='point'+(i===1||!revealed?'':d[i]>0?' up':' down');
+  p.style.setProperty('--n',d[i]);
+  p.querySelector('.value').textContent=signed(d[i]);
+ });
+ one('#toggle').textContent=revealed?'Show before':'Reveal update';
+ one('#status').textContent=(plus?'Plus':'Minus')+' map. '+(revealed?
+  'After +1, left '+signed(d[0])+', center +18, right '+signed(d[2])+'.':
+  'Before feedback, all three predictions are zero.');
+}
+choices.forEach(r=>r.addEventListener('change',draw));
+one('#toggle').addEventListener('click',()=>{revealed=!revealed;draw()});
+one('#reset').addEventListener('click',()=>{choices[0].checked=true;revealed=false;draw()});
+draw();
+one('#fallback').hidden=true;
+one('#live').hidden=false;
+</script>
+</body></html>

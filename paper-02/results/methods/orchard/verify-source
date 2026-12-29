@@ -1,0 +1,87 @@
+#!/bin/sh
+# Compilation and manifest checks only. No target is run.
+set -eu
+unset CDPATH
+export LC_ALL=C
+umask 077
+fail() { echo "$*" >&2; exit 1; }
+case $# in
+  0) keep= ;;
+  2) test "$1" = --keep || fail "expected --keep"
+     case "$2" in /*) keep=$2 ;; *) fail "use a fresh absolute output directory" ;; esac ;;
+  *) fail "usage: sh verify-source [--keep /absolute/new/directory]" ;;
+esac
+cd "$(dirname "$0")"
+test ! -L verify-source || fail "linked driver"
+src=$(pwd -P)
+base=${TMPDIR:-/tmp}
+case "$base" in /*) ;; *) fail "TMPDIR must be absolute" ;; esac
+tmp=$(mktemp -d "$base/orchard.XXXXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+files="README.md GUIDE.md FIELDS.md ROSTER verify-source choose.awk compare.awk decisions.awk tables.awk dev.cpp fixes.cpp roster.cpp program.cpp reduce.cpp independent.c orchard.hpp model.hpp play.hpp fork.hpp valid.inc wide.inc"
+# Check real directory entries, even on case-folding volumes.
+printf '%s\n' $files SHA256SUMS | sort > "$tmp/expected"
+find . ! -name . -print > "$tmp/files"
+sed 's,^\./,,' "$tmp/files" | sort > "$tmp/actual"
+cmp "$tmp/expected" "$tmp/actual" || fail "unexpected file set or case"
+for f in $files SHA256SUMS; do
+  test -f "$f" && test ! -L "$f" || fail "not a regular file: $f"
+done
+test ! -x ROSTER || fail "expected nonexecutable ROSTER"
+printf '%s\n' $files | sort > "$tmp/names"
+awk 'length($1)!=64 || $1 !~ /^[0-9a-f]+$/ || $0 != $1 "  " $2 {exit 1} {print $2}' SHA256SUMS > "$tmp/list"
+cmp "$tmp/names" "$tmp/list" || fail "manifest missing, ambiguous or out of order"
+if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS > "$tmp/hashes"
+else shasum -a 256 -c SHA256SUMS > "$tmp/hashes"; fi
+awk '
+function reject(){bad=1;exit 1}
+{
+ p=$2+0
+ if ($1!=NR || $3!=8 || p<0 || p>9 || p<last || NF<4 || NF>3+(p<2?32:12)) reject()
+ for(j=4;j<=NF;j++){
+   if((p==0 && (id[p]==2303 || id[p]==2414)) || (p==7 && id[p]==162)) id[p]++
+   if($j!=id[p]+0 || (j>4 && $j!=$(j-1)+1)) reject()
+   id[p]++; n[p]++; m++
+ }
+ last=p
+}
+END{
+ if(bad || NR!=369 || m!=8192) exit 1
+ for(i=0;i<10;i++) if(n[i]!=(i<2?3072:256)) exit 1
+ print NR " blocks, " m " series, 8 starts"
+}' ROSTER
+echo "Source and roster verified"
+CC=${CC:-cc}
+CXX=${CXX:-c++}
+flags="-O3 -fno-fast-math -ffp-contract=off -Wall -Wextra"
+for driver in "$CC" "$CXX"; do "$driver" --version | head -1; done
+# Fail on incompatible study assumptions without running a probe.
+for lang in c c++; do
+  if test "$lang" = c; then compiler=$CC; std=c11; else compiler=$CXX; std=c++17; fi
+  "$compiler" -std="$std" $flags -x "$lang" -fsyntax-only - <<'PROBE'
+#include <time.h>
+#include <assert.h>
+#include <limits.h>
+#include <float.h>
+#if defined(NDEBUG) || defined(__FAST_MATH__)
+#error "requires assertions and strict math"
+#endif
+typedef char platform_check[(CLOCKS_PER_SEC==1000000 && CHAR_BIT==8 && sizeof(long)>=8 && sizeof(int)==4 && sizeof(float)==4 && FLT_MANT_DIG==24 && DBL_MANT_DIG==53)?1:-1];
+PROBE
+done
+if test -n "$keep"; then
+  parent=$(cd "$(dirname "$keep")" && pwd -P)
+  test "$parent" != "$src" || fail "keep builds outside the source directory"
+  mkdir "$keep"
+  out=$keep
+else out=$tmp; fi
+mkdir "$out/bin"
+export TMPDIR=$tmp
+for unit in dev fixes roster program; do
+  case $unit in roster) name=make-roster ;; program) name=player ;; *) name=$unit ;; esac
+  "$CXX" -std=c++17 $flags -Werror "$unit.cpp" -o "$out/bin/$name" -lz
+done
+"$CXX" -std=c++17 $flags reduce.cpp -lz -o "$out/bin/reduce"
+"$CC" -std=c11 $flags independent.c -lz -lm -o "$out/bin/independent"
+echo "Six programs linked. No program executed."

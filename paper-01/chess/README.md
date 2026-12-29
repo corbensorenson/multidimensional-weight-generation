@@ -1,6 +1,6 @@
 # Explore a chess network’s weights
 
-[Open Rook](https://corbensorenson.github.io/multidimensional-weight-generation/chess/rook.html) · [View the opening diagram](../paper/opening.svg) · [Rebuild the integer table](#rebuild-a-chess-networks-integer-weights) · [Build all four readers offline](source/README.md)
+[Open Rook](https://corbensorenson.github.io/multidimensional-weight-generation/paper-01/chess/rook.html) · [View the opening diagram](../paper/opening.svg) · [Rebuild the integer table](#rebuild-a-chess-networks-integer-weights) · [Build all four readers offline](source/README.md)
 
 ## Step through the search
 

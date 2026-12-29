@@ -41,4 +41,4 @@ The longest schedule failed two separate aims. The weakest D4 start reached 98.6
 
 ## Recheck the table
 
-Run `sh verify` at the repository root. It checks the paired counts, means, loss direction, training CPU ratios and reused results against the [alignment](pairing.tsv) and [quantization](quantization.tsv) tables. The check reads summaries only. These historical comparisons do not provide ten-start official test results or a comparison at 511 parameters.
+Run `sh verify` at the `paper-01` folder. It checks the paired counts, means, loss direction, training CPU ratios and reused results against the [alignment](pairing.tsv) and [quantization](quantization.tsv) tables. The check reads summaries only. These historical comparisons do not provide ten-start official test results or a comparison at 511 parameters.

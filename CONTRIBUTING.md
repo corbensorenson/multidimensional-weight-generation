@@ -6,11 +6,11 @@ Use one issue per report. Give it a short title that names the example or result
 
 **For a reproduction**, name the claim, commands, input versions and checksums, settings, seeds and hardware. Compare expected and observed values with units. Include failed attempts and any changes to the recipe. Keep datasets and model files out of the report.
 
-From the project root, run the relevant check and include its last line or first error.
+From the repository root or the relevant paper folder, run the relevant check and include its last line or first error.
 
 ```sh
 sh verify
 sh check-examples
 ```
 
-The first checks arithmetic in saved tables. The second builds native examples and checks the chess conversion. Neither repeats training or establishes accuracy. See the [reader guide](README.md) for requirements.
+The first checks arithmetic in saved tables. The second builds native examples and checks the chess conversion. Neither repeats training or establishes accuracy. See the [Paper 1 guide](paper-01/README.md) for requirements.

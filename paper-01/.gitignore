@@ -1,0 +1,18 @@
+# Local builds from the reader and example guides
+/chess/expand
+/chess/weights.bin
+/hypercube
+/signed
+/contraction
+/rebuilt.pdf
+/build/
+/chess/source/build/
+target/
+*.o
+*.dSYM/
+__pycache__/
+.DS_Store
+/bit-order/order
+/results/alignment/check
+/results/other-tests/cache-check
+/Rook rebuilt.html

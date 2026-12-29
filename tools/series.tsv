@@ -1,0 +1,2 @@
+id	title	summary	status
+paper-01	Multidimensional Weight Generation	How can a small set of trained values generate a much larger table of weights? See how sharing affects digit recognition and how a chess engine trades memory for computation.	Published

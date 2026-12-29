@@ -2,7 +2,7 @@
 
 ## Quick start without data
 
-Open [Digit lab](https://corbensorenson.github.io/multidimensional-weight-generation/digits/draw.html) to draw a digit with no setup. For model counts and training options, run these commands from the project root in a POSIX shell. The first program shows the model sizes. The second prints training options. Neither fits a model or reads images.
+Open [Digit lab](https://corbensorenson.github.io/multidimensional-weight-generation/paper-01/digits/draw.html) to draw a digit with no setup. For model counts and training options, run these commands from the `paper-01` folder in a POSIX shell. The first program shows the model sizes. The second prints training options. Neither fits a model or reads images.
 
 ```sh
 cd digits
@@ -16,7 +16,7 @@ Use `./count --formulas` for the definitions, `./count --curve` for six layout c
 
 ## Draw without training
 
-Open [Digit lab](https://corbensorenson.github.io/multidimensional-weight-generation/digits/draw.html) in a browser with JavaScript and WebAssembly enabled. Draw a digit and choose **Compare sharing** to see how the aligned and scrambled models read the same strokes. Both have 377 trained values and come from the short comparison at seed 37711.
+Open [Digit lab](https://corbensorenson.github.io/multidimensional-weight-generation/paper-01/digits/draw.html) in a browser with JavaScript and WebAssembly enabled. Draw a digit and choose **Compare sharing** to see how the aligned and scrambled models read the same strokes. Both have 377 trained values and come from the short comparison at seed 37711.
 
 The page contains all three models. **Digit reader** uses the historical seed-zero reconstruction. To reload its 511 values, choose **Load QR image** and select the unchanged [original PNG](seed0.png) in the digits folder. If the link opens the image, go back and choose the file from the folder.
 

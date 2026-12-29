@@ -6,7 +6,7 @@ This optional teaching example generates its own inputs. The target deliberately
 
 ## Try it
 
-With PyTorch already available, run this command from the project root.
+With PyTorch already available, run this command from the `paper-01` folder.
 
 ```sh
 python3 -B examples/address_layer.py

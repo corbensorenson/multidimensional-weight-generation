@@ -1,0 +1,54 @@
+#!/bin/sh
+# Build or verify the catalogue and dispatch only registered local checks.
+set -eu
+export LC_ALL=C
+unset CDPATH
+cd "$(dirname "$0")/.."
+usage() { echo "Usage: sh tools/series render | sh tools/series check {verify|check-examples} [paper-NN]" >&2; exit 2; }
+case ${1-} in
+  render) test "$#" = 1 || usage ;;
+  check) test "$#" = 2 || test "$#" = 3 || usage
+         case $2 in verify|check-examples) ;; *) usage ;; esac ;;
+  *) usage ;;
+esac
+awk -F '\t' '
+  NR==1 { if ($0!="id\ttitle\tsummary\tstatus") exit 1; next }
+  NF!=4 || $1!~/^paper-([0-9][0-9]|[1-9][0-9][0-9]+)$/ ||
+  substr($1,7)+0<=last || !$2 || !$3 || $4!~/^(Published|Draft)$/ ||
+  $2$3 ~ /[<>|]/ { exit 1 }
+  { last=substr($1,7)+0 }
+  END { if (NR<2) exit 1 }' last=0 tools/series.tsv || { echo "Invalid or unordered tools/series.tsv" >&2; exit 1; }
+for folder in paper-[0-9]*; do
+  [ -d "$folder" ] || continue
+  awk -v want="$folder" '$1==want{found=1} END{exit !found}' tools/series.tsv || {
+    echo "Unlisted folder: $folder" >&2; exit 1; }
+done
+list=$(awk 'NR>1 {print $1}' tools/series.tsv)
+for folder in $list; do
+  [ ! -L "$folder" ] || exit 1
+  for f in README.md paper/paper.pdf index.html results/README.md examples/README.md verify check-examples; do
+    [ -s "$folder/$f" ] || { echo "Missing $folder/$f" >&2; exit 1; }
+  done
+done
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/series.XXXXXXXX")
+trap 'rm -f "$tmp/README.md" "$tmp/index.html"; rmdir "$tmp"' 0
+trap 'exit 1' HUP INT TERM
+awk -F '\t' -v md="$tmp/README.md" -v web="$tmp/index.html" -f tools/catalogue.awk tools/series.tsv
+if [ "$1" = render ]; then
+  cp "$tmp/README.md" README.md
+  cp "$tmp/index.html" index.html
+  exit
+fi
+for f in README.md index.html; do
+  cmp "$tmp/$f" "$f" || { echo "Stale $f. Run sh tools/series render." >&2; exit 1; }
+done
+if [ "$#" = 3 ]; then
+  case "$3" in *[!a-z0-9-]*) usage ;; esac
+  awk -F '\t' -v want="$3" 'NR>1 && $1==want{found=1} END{exit !found}' tools/series.tsv || {
+    echo "Unknown paper: $3" >&2; exit 2; }
+  list=$3
+fi
+for folder in $list; do
+  printf '\n%s / %s\n' "$folder" "$2"
+  (cd "$folder" && sh "$2")
+done

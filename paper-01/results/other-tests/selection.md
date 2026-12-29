@@ -23,4 +23,4 @@ Weight the five development panels equally despite twice as many target bytes in
 
 ## Check the table
 
-Run `sh verify` from the repository root. Targets count images per start or bytes per panel. The check covers row structure, reported wins, differences and equal-panel means. Image means and paired gains were rounded separately to four and five decimals, allowing a discrepancy of 0.000105. Summaries alone cannot regenerate predictions, wins, intervals or timings.
+Run `sh verify` from the `paper-01` folder. Targets count images per start or bytes per panel. The check covers row structure, reported wins, differences and equal-panel means. Image means and paired gains were rounded separately to four and five decimals, allowing a discrepancy of 0.000105. Summaries alone cannot regenerate predictions, wins, intervals or timings.

@@ -1,6 +1,6 @@
 # What one cache fill costs
 
-[Per-game measurements](rook-cost.tsv) · [Offline arithmetic](rook-cost.awk). From the reader root, run `LC_ALL=C awk -f results/chess/rook-cost.awk results/chess/rook-cost.tsv`. These are retrospective calculations on fixed searches. There was no new benchmark.
+[Per-game measurements](rook-cost.tsv) · [Offline arithmetic](rook-cost.awk). From the `paper-01` folder, run `LC_ALL=C awk -f results/chess/rook-cost.awk results/chess/rook-cost.tsv`. These are retrospective calculations on fixed searches. There was no new benchmark.
 
 ## Reading the rows
 
